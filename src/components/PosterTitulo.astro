@@ -1,0 +1,19 @@
+---
+// Título no padrão do guia: palavra 1 (Archivo Black, creme) + palavra 2 (Knewave, amarelo→laranja),
+// contorno interno rosa, externo noite e traço de pincel rosa sob a palavra 2.
+interface Props { w1: string; w2?: string; tag?: 'h1' | 'h2' | 'h3'; class?: string; w2Size?: string }
+const { w1, w2, tag: Tag = 'h2', class: cls = '', w2Size = '.92em' } = Astro.props;
+---
+<Tag class:list={['poster-titulo', cls]} aria-label={w2 ? `${w1} ${w2}` : w1}>
+  <span aria-hidden="true" class="relative z-0 flex flex-col items-start">
+    <span class="pt-linha pt-w1" data-text={w1}><span class="pt-fill">{w1}</span></span>
+    {w2 && (
+      <span class="relative mt-[.08em] ml-[.1em]">
+        <svg class="absolute left-0 -bottom-[.18em] w-[105%] h-[.38em] -z-10" viewBox="0 0 300 30" preserveAspectRatio="none">
+          <path d="M4 22 C 80 10, 180 6, 296 12 L 292 20 C 190 16, 90 20, 10 28 Z" fill="var(--color-rosa)" />
+        </svg>
+        <span class="pt-linha pt-w2" style={`font-size:${w2Size}`} data-text={w2}><span class="pt-fill">{w2}</span></span>
+      </span>
+    )}
+  </span>
+</Tag>

@@ -1,6 +1,24 @@
 ---
+import { Image } from 'astro:assets';
+import logo from '../assets/logos/jetcopa-logo-creme.png';
+import { contato } from '../data/jetcopa';
 const year = new Date().getFullYear();
 ---
-<footer class="bg-brand-dark text-white/80 text-sm">
-  <div class="mx-auto max-w-6xl px-6 py-8">© {year} JETCOPA. Todos os direitos reservados.</div>
+<footer class="bg-noite text-creme/85 text-sm">
+  <div class="mx-auto max-w-6xl px-5 py-12 grid gap-8 md:grid-cols-3 items-start">
+    <Image src={logo} alt="JETCOPA" height={120} class="h-28 w-auto" />
+    <div>
+      <p class="font-titulo uppercase text-creme text-base">Horário</p>
+      <p class="mt-2">{contato.horario}</p>
+      <p class="mt-1">Saídas: Copacabana, Barra da Tijuca, Marina da Glória e Urca</p>
+    </div>
+    <div>
+      <p class="font-titulo uppercase text-creme text-base">Reservas</p>
+      <p class="mt-2"><a class="hover:text-amarelo" href={contato.directUrl} target="_blank" rel="noopener">Direct do @{contato.instagram}</a></p>
+      <p class="mt-1"><a class="hover:text-amarelo" href={contato.instagramUrl} target="_blank" rel="noopener">instagram.com/{contato.instagram}</a></p>
+    </div>
+  </div>
+  <div class="border-t border-creme/15 py-4 text-center text-xs text-creme/60">
+    © {year} JETCOPA · {contato.site} · The Rio Experience
+  </div>
 </footer>

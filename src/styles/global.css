@@ -1,9 +1,49 @@
 @import "tailwindcss";
+@import "@fontsource/archivo-black/400.css";
+@import "@fontsource/knewave/400.css";
+@import "@fontsource-variable/montserrat/wght.css";
 
-/* Tokens da marca JETCOPA — substituir pelos valores oficiais do brandbook */
+/* Tokens da marca JETCOPA — Guia de Identidade, seção 3 (Paleta) e 4 (Tipografia) */
 @theme {
-  --color-brand: #0b3d91;
-  --color-brand-dark: #072a63;
-  --color-accent: #f2a900;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --color-vermelho: #bf0102;      /* vermelho-jetcopa */
+  --color-laranja: #e8601a;       /* laranja-por-do-sol */
+  --color-laranja-sol: #f08a18;   /* laranja-sol */
+  --color-amarelo: #f8b416;       /* amarelo-ouro */
+  --color-rosa: #f42a74;          /* rosa-jetcopa */
+  --color-creme: #fcf4da;
+  --color-brasa: #791c15;         /* vermelho-brasa */
+  --color-areia: #f2dfae;
+  --color-noite: #1a0e0a;
+  --color-noite-suave: #5e4a40;
+  --color-turquesa: #0e5e5c;      /* turquesa-mar: só água/jets, ≤10% */
+
+  --font-titulo: "Archivo Black", Impact, sans-serif;
+  --font-pincel: "Knewave", "Archivo Black", cursive;
+  --font-sans: "Montserrat Variable", "Montserrat", system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { font-weight: 600; }
+  :focus-visible { outline: 3px solid var(--color-amarelo); outline-offset: 3px; }
+}
+
+/* Céu de pôr do sol: vinho/brasa no topo, sem roxo nem lilás */
+.ceu-por-do-sol {
+  background: linear-gradient(180deg, var(--color-brasa) 0%, var(--color-vermelho) 38%, var(--color-laranja) 72%, var(--color-laranja-sol) 100%);
+}
+
+/* Título-pôster: palavra 1 (Archivo Black) + palavra 2 (Knewave) com contornos rosa (interno) e noite (externo) */
+.poster-titulo { display: inline-block; line-height: .95; }
+.pt-linha { display: block; position: relative; isolation: isolate; white-space: nowrap; }
+.pt-linha::before, .pt-linha::after { content: attr(data-text); position: absolute; inset: 0; }
+.pt-linha::before { -webkit-text-stroke: .24em var(--color-noite); color: var(--color-noite); z-index: -2; }
+.pt-linha::after  { -webkit-text-stroke: .1em var(--color-rosa); color: var(--color-rosa); z-index: -1; }
+.pt-fill { position: relative; }
+.pt-w1 { font-family: var(--font-titulo); text-transform: uppercase; letter-spacing: -.01em; }
+.pt-w1 .pt-fill { color: var(--color-creme); }
+.pt-w2 { font-family: var(--font-pincel); transform: rotate(-4deg); transform-origin: left center; }
+.pt-w2 .pt-fill {
+  background: linear-gradient(180deg, var(--color-amarelo) 45%, var(--color-laranja-sol) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
 }

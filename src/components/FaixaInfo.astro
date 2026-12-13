@@ -1,0 +1,22 @@
+---
+// Faixa de informações (guia, seção 6): reta, vermelho-jetcopa, Montserrat 700.
+import { contato, type Servico } from '../data/jetcopa';
+interface Props { servico: Servico }
+const { servico } = Astro.props;
+---
+<div class="bg-vermelho text-white px-4 py-3 text-sm font-bold flex flex-wrap items-center gap-x-3 gap-y-2">
+  <span>
+    {servico.preco
+      ? <>A partir de <span class="text-amarelo">{servico.preco}</span></>
+      : <span class="text-amarelo">Preço sob consulta</span>}
+  </span>
+  {servico.duracoes.map((d) => (
+    <span class="rounded-full border-2 border-white/80 px-2.5 py-0.5 text-xs">{d}</span>
+  ))}
+  {servico.embarque.length > 0 && <span>Saída: {servico.embarque.join(' · ')}</span>}
+  {servico.drone && <span class="rounded-full bg-rosa text-noite px-2.5 py-0.5 text-xs font-extrabold">+ DRONE</span>}
+  <a href={contato.directUrl} target="_blank" rel="noopener"
+     class="ml-auto rounded-full bg-amarelo text-noite px-4 py-1.5 text-xs font-extrabold uppercase tracking-wide hover:bg-creme">
+    Reserve pelo link
+  </a>
+</div>

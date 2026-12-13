@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://www.jetcopa.com.br', // TODO: confirmar domínio oficial
+  site: 'https://jetcopa.com.br',
   integrations: [sitemap()],
   vite: { plugins: [tailwindcss()] },
 });
