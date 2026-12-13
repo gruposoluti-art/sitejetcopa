@@ -36,7 +36,7 @@
 .info__lugar { font-family: var(--font-titulo); text-transform: uppercase; color: var(--color-creme); line-height: .9; letter-spacing: -.02em;
   font-size: clamp(3.2rem, 12.5vw, 13rem); -webkit-text-stroke: .07em var(--color-noite); paint-order: stroke fill;
   text-shadow: .045em .055em 0 var(--color-noite); margin: 0; white-space: nowrap; }
-.info__lugar--longo { font-size: clamp(2.6rem, 9.4vw, 10rem); }
+.info__lugar--longo { font-size: clamp(1.8rem, 9vw, 10rem); }
 .info__pills { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(.4rem, 1.2vw, 1rem); margin: clamp(.8rem, 2vw, 1.4rem) 0 0; padding: 0; list-style: none; }
 .info__pills li { font-family: var(--font-titulo); text-transform: uppercase; font-size: clamp(1.15rem, 3.6vw, 3.6rem); line-height: 1.1;
   background: var(--color-amarelo); color: var(--color-noite); border: .07em solid var(--color-noite); border-radius: 999px; padding: .08em .55em;
