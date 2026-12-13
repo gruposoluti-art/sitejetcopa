@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+/* Tokens da marca JETCOPA — substituir pelos valores oficiais do brandbook */
+@theme {
+  --color-brand: #0b3d91;
+  --color-brand-dark: #072a63;
+  --color-accent: #f2a900;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
