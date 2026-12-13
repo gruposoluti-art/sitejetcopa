@@ -3,16 +3,17 @@ import { Image } from 'astro:assets';
 import logo from '../assets/logos/jetcopa-logo-creme.png';
 import IconeWhats from './IconeWhats.astro';
 import { contato } from '../data/jetcopa';
+import { url } from '../lib/caminho';
 const links = [
-  { href: '/#missoes', label: 'Missões' },
-  { href: '/#nascer-do-sol', label: 'Nascer do sol' },
-  { href: '/#jetcopa', label: 'A JETCOPA' },
-  { href: '/reservas', label: 'Reservas' },
+  { href: url('/#missoes'), label: 'Missões' },
+  { href: url('/#nascer-do-sol'), label: 'Nascer do sol' },
+  { href: url('/#jetcopa'), label: 'A JETCOPA' },
+  { href: url('/reservas'), label: 'Reservas' },
 ];
 ---
 <header class="barra">
   <nav class="barra__nav">
-    <a href="/" class="shrink-0" aria-label="JETCOPA, página inicial">
+    <a href={url('/')} class="shrink-0" aria-label="JETCOPA, página inicial">
       <Image src={logo} alt="JETCOPA" height={64} class="h-12 md:h-14 w-auto" loading="eager" />
     </a>
     <ul class="barra__links">

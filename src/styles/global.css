@@ -43,7 +43,7 @@
 .fundo-ondas {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    url("/textures/ondas-jetcopa.svg") 0 0 / 640px 640px,
+    url("../assets/textures/ondas-jetcopa.svg") 0 0 / 640px 640px,
     radial-gradient(120% 70% at 50% 0%, rgb(255 80 40 / .22), transparent 60%),
     linear-gradient(180deg, rgb(26 14 10 / .25), transparent 30%, transparent 70%, rgb(26 14 10 / .35));
 }

@@ -27,7 +27,7 @@
 .cena__reflexo { position: absolute; top: 0; width: 16vw; height: 62%; translate: -50% 0; opacity: .75;
   background: repeating-linear-gradient(180deg, rgb(252 244 218 / .9) 0 5px, transparent 5px 15px);
   -webkit-mask: linear-gradient(180deg, #000 10%, transparent); mask: linear-gradient(180deg, #000 10%, transparent); }
-.cena__ondas { position: absolute; left: 0; right: 0; background-image: url("/textures/mar-ondas.svg"); }
+.cena__ondas { position: absolute; left: 0; right: 0; background-image: url("../assets/textures/mar-ondas.svg"); }
 .cena__ondas--longe { top: 6%; height: 34%; background-size: 300px 88px; opacity: .55; }
 .cena__ondas--perto { top: 36%; bottom: 0; background-size: 560px 163px; opacity: .8; }
 
@@ -60,7 +60,7 @@
 
 .corrida__spray { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 11; pointer-events: none; }
 .corrida__frente { position: absolute; left: 0; right: 0; bottom: 0; height: 8vh; z-index: 12; pointer-events: none;
-  background: url("/textures/mar-ondas.svg") 0 0 / 420px 122px, linear-gradient(180deg, rgb(18 60 56 / 0), rgb(18 60 56 / .85) 60%); }
+  background: url("../assets/textures/mar-ondas.svg") 0 0 / 420px 122px, linear-gradient(180deg, rgb(18 60 56 / 0), rgb(18 60 56 / .85) 60%); }
 .corrida__rodape { position: absolute; left: 0; right: 0; bottom: 2.5vh; z-index: 20; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-inline: clamp(1rem, 4vw, 3rem); }
 .corrida__saida { display: grid; margin: 0; }
 .corrida__saida span { grid-area: 1 / 1; background: rgb(26 14 10 / .82); color: var(--color-creme); font-weight: 800; padding: .5em .9em; font-size: .95rem; opacity: 0; transition: opacity .25s; }
@@ -92,7 +92,7 @@
 .nascer__sol { position: absolute; left: 54%; bottom: calc(100% - var(--hz)); width: min(36vw, 440px); translate: -50% 50%; transform: translateY(60%); }
 .nascer__orla { position: absolute; left: 0; width: 100%; height: 24vh; bottom: calc(100% - var(--hz) - 2px); }
 .nascer__mar { position: absolute; inset: var(--hz) 0 0 0; border-top: 4px solid var(--color-noite);
-  background: url("/textures/mar-ondas.svg") 0 10% / 520px 152px, linear-gradient(180deg, #e8601a 0%, #9e0a07 30%, #5c140f 70%, #2a0c08 100%); }
+  background: url("../assets/textures/mar-ondas.svg") 0 10% / 520px 152px, linear-gradient(180deg, #e8601a 0%, #9e0a07 30%, #5c140f 70%, #2a0c08 100%); }
 .nascer__reflexo { position: absolute; left: 54%; top: 0; width: 18vw; height: 90%; translate: -50% 0; opacity: 0;
   background: repeating-linear-gradient(180deg, rgb(252 244 218 / .95) 0 5px, transparent 5px 15px);
   -webkit-mask: linear-gradient(180deg, #000 20%, transparent); mask: linear-gradient(180deg, #000 20%, transparent); }
@@ -183,7 +183,7 @@
 
 .fecho__caixa { max-width: 62rem; margin-inline: auto; display: flex; flex-direction: column; align-items: center; gap: 1.6rem; text-align: center;
   border: 3px solid rgb(252 244 218 / .75); border-radius: 28px; padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
-  background: url("/textures/ondas-jetcopa.svg") 0 0 / 520px, linear-gradient(135deg, #e8601a 0%, #bf0102 55%, #791c15 100%);
+  background: url("../assets/textures/ondas-jetcopa.svg") 0 0 / 520px, linear-gradient(135deg, #e8601a 0%, #bf0102 55%, #791c15 100%);
   box-shadow: 10px 10px 0 var(--color-noite); }
 .fecho__caixa p { max-width: 36rem; margin: 0; font-size: 1.1rem; }
 
