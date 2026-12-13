@@ -1,12 +1,12 @@
 ---
-// Lancha (proa para a direita) com a galera da arte JETCOPA dançando no cockpit de popa.
-// Casco desenhado em camadas com luz de entardecer; a galera é recorte da arte original.
+// Lancha (proa para a direita) com a galera real (foto JETCOPA recortada) dançando no flybridge.
+// Casco desenhado em camadas com luz de entardecer.
 import { Image } from 'astro:assets';
-import galera from '../../assets/cenas/galera.png';
+import grupo from '../../assets/cenas/lancha-grupo.png';
 ---
 <div class="lancha" aria-hidden="true">
   <div class="lancha__galera">
-    <Image src={galera} alt="" widths={[360, 560, 800]} sizes="(min-width: 760px) 22vw, 40vw" loading="eager" />
+    <Image src={grupo} alt="" widths={[360, 600, 846]} sizes="(min-width: 760px) 26vw, 44vw" loading="eager" />
   </div>
   <svg class="lancha__casco" viewBox="0 0 1000 360" overflow="visible">
     <defs>

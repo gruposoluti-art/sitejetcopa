@@ -34,6 +34,6 @@ scrollcraft/    BRIEF.md e registro de builds da skill
 ## Pendências
 - [ ] Preços de cada passeio e do drone (`preco` em `src/data/jetcopa.ts`)
 - [ ] Duração e ponto de saída do nascer do sol, Wake Board e Tow-in
-- [ ] Fotos/vídeos reais da frota para substituir os recortes das artes na corrida (`src/assets/cenas/`)
+- [x] Fotos e vídeo reais (`src/assets/fotos/`, `public/video/`); falta uma foto lateral de jetski acelerando para trocar a arte de Copacabana
 - [ ] Artes para Wake Board, Tow-in e Drone (hoje usam pôster tipográfico)
 - [ ] Hospedagem / deploy e apontamento do domínio jetcopa.com.br

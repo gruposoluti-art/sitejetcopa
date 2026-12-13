@@ -3,7 +3,7 @@
 import { Image } from 'astro:assets';
 import PosterTitulo from './PosterTitulo.astro';
 import IconeWhats from './IconeWhats.astro';
-import nascer from '../assets/artes/nascer-do-sol-copacabana.png';
+import { url } from '../lib/caminho';
 import Serra from './cenas/Serra.astro';
 import { contato } from '../data/jetcopa';
 ---
@@ -27,8 +27,8 @@ import { contato } from '../data/jetcopa';
         <a class="cta-whats" data-n="cta" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats />{contato.ctaLabel}</a>
       </div>
       <figure class="nascer__arte" data-n="arte">
-        <Image src={nascer} alt="Ilustração de mulher sentada numa prancha no mar de Copacabana ao nascer do sol, com o Pão de Açúcar ao fundo"
-               widths={[360, 540, 760]} sizes="(min-width: 900px) 34vw, 70vw" />
+        <video src={url('/video/nascer-pov.mp4')} poster={url('/video/nascer-pov.jpg')} muted loop playsinline autoplay preload="metadata"
+               aria-label="Vídeo real: piloto acelerando o jetski no mar ao amanhecer"></video>
       </figure>
     </div>
   </div>

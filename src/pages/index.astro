@@ -5,10 +5,8 @@ import PosterTitulo from '../components/PosterTitulo.astro';
 import HeroCorrida from '../components/HeroCorrida.astro';
 import NascerDoSol from '../components/NascerDoSol.astro';
 import IconeWhats from '../components/IconeWhats.astro';
-import lanchaGalera from '../assets/recortes/lancha-galera.png';
-import aereoPier from '../assets/recortes/aereo-pier.png';
 import logoOriginal from '../assets/logos/jetcopa-logo-original.jpg';
-import { servicos, galeria, contato } from '../data/jetcopa';
+import { servicos, galeria, contato, fotos } from '../data/jetcopa';
 
 // Grade "Reconhece esse Rio?": 13 casas, a central maior; as das bordas ficam esmaecidas
 const casas = [
@@ -46,7 +44,7 @@ const tagsJetcopa = ['Jetski', 'Lancha', 'Nascer do sol', 'Wake Board', 'Tow-in'
     <div class="historia__titulo"><PosterTitulo w1="A Jetcopa" w2="The Rio Experience" w2Size=".62em" class="text-5xl md:text-7xl" /></div>
     <div class="historia__linha">
       <figure class="historia__img" data-sc-reveal="left">
-        <Image src={lanchaGalera} alt="Ilustração de amigas comemorando numa lancha ao pôr do sol, com o Pão de Açúcar ao fundo" widths={[480, 760]} sizes="(min-width: 900px) 46vw, 92vw" />
+        <Image src={fotos.lanchaReal} alt="Galera comemorando no flybridge de uma lancha da JETCOPA na Baía de Guanabara" widths={[480, 760]} sizes="(min-width: 900px) 46vw, 92vw" />
       </figure>
       <div class="historia__texto" data-sc-in>
         <p>A JETCOPA leva você pra viver o Rio de dentro do mar. Jetski em Copacabana e na Barra da Tijuca, lancha com a sua turma saindo da Barra, da Marina da Glória e da Urca, e agora o nascer do sol em Copacabana.</p>
@@ -59,7 +57,7 @@ const tagsJetcopa = ['Jetski', 'Lancha', 'Nascer do sol', 'Wake Board', 'Tow-in'
         <p class="historia__legal">CNPJ {contato.cnpj} · CADASTUR {contato.cadastur}</p>
       </div>
       <figure class="historia__img" data-sc-reveal="right">
-        <Image src={aereoPier} alt="Vista aérea ilustrada de jetskis e uma lancha atracados ao lado de um píer" widths={[480, 760]} sizes="(min-width: 900px) 46vw, 92vw" />
+        <Image src={fotos.droneRastro} alt="Dois jetskis da JETCOPA vistos pelo drone, com rastro de espuma no mar" widths={[480, 760]} sizes="(min-width: 900px) 46vw, 92vw" />
       </figure>
     </div>
   </section>

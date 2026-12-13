@@ -26,6 +26,7 @@ const nascer = document.querySelector<HTMLElement>('[data-nascer]');
 // popa = de onde sai o jato; casco = linha d'água; proa = onde a água abre.
 type Emissores = { popa: [number, number]; casco: [number, number][]; proa: [number, number] };
 const JET: Emissores = { popa: [0.8, 0.8], casco: [[0.18, 0.84], [0.32, 0.9], [0.46, 0.92], [0.6, 0.9], [0.72, 0.86]], proa: [0.08, 0.78] };
+const CASAL: Emissores = { popa: [0.96, 0.8], casco: [[0.1, 0.93], [0.28, 0.98], [0.48, 0.99], [0.68, 0.96], [0.86, 0.9]], proa: [0.03, 0.82] };
 const LANCHA: Emissores = { popa: [0.04, 0.8], casco: [[0.12, 0.9], [0.3, 0.91], [0.5, 0.91], [0.66, 0.9], [0.8, 0.84], [0.9, 0.72]], proa: [0.95, 0.58] };
 
 type Veiculo = { el: HTMLElement; alvo: HTMLElement; em: Emissores; espelho: boolean; dir: number; escala: number };
@@ -36,7 +37,7 @@ if (corrida) {
   const els = [...corrida.querySelectorAll<HTMLElement>('[data-veiculo]')];
   const veiculos: Veiculo[] = [
     { el: els[0], alvo: els[0].querySelector('img')!, em: JET, espelho: true, dir: 1, escala: 1 },
-    { el: els[1], alvo: els[1].querySelector('img')!, em: JET, espelho: false, dir: -1, escala: 1 },
+    { el: els[1], alvo: els[1].querySelector('img')!, em: CASAL, espelho: false, dir: -1, escala: 1.15 },
     { el: els[2], alvo: els[2].querySelector('svg')!, em: LANCHA, espelho: false, dir: 1, escala: 1.5 },
   ];
   const saidas = [...corrida.querySelectorAll<HTMLElement>('[data-saida]')];

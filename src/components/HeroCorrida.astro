@@ -1,12 +1,12 @@
 ---
 // Ato 1 · A corrida: palco fixo com céu e mar realistas (WebGL), três cenas trocadas
-// pelo rastro dos veículos. Jetskis e galera são recortes das artes da JETCOPA.
+// pelo rastro dos veículos. Jetski de Copacabana: arte JETCOPA; jetski da Barra e galera da lancha: fotos reais recortadas.
 import { Image } from 'astro:assets';
 import Cena from './cenas/Cena.astro';
 import Lancha from './cenas/Lancha.astro';
 import IconeWhats from './IconeWhats.astro';
 import jetA from '../assets/cenas/jetski-a.png';
-import jetB from '../assets/cenas/jetski-b.png';
+import jetCasal from '../assets/cenas/jetski-casal.png';
 import { contato } from '../data/jetcopa';
 ---
 <section class="corrida" data-corrida data-sc-act="pin" data-sc-span="6.2" data-sc-drift="#140405" aria-label="Jetski e lancha no Rio">
@@ -39,8 +39,8 @@ import { contato } from '../data/jetcopa';
       <div class="veiculo veiculo--jet veiculo--espelho" data-veiculo="0">
         <Image src={jetA} alt="" widths={[500]} loading="eager" />
       </div>
-      <div class="veiculo veiculo--jet" data-veiculo="1">
-        <Image src={jetB} alt="" widths={[500]} loading="eager" />
+      <div class="veiculo veiculo--jet veiculo--foto" data-veiculo="1">
+        <Image src={jetCasal} alt="" widths={[700, 1100]} sizes="(min-width: 760px) 46vw, 92vw" loading="eager" />
       </div>
       <div class="veiculo veiculo--lancha" data-veiculo="2">
         <Lancha />

@@ -1,15 +1,18 @@
 // Dados da JETCOPA. Edite aqui: os componentes leem tudo deste arquivo.
 // Preços ainda não definidos: preencha `preco` (ex.: 'R$ 250') para exibir "A partir de R$ ___".
 import jetski10 from '../assets/artes/jetski-10-minutos.png';
-import jetski1h from '../assets/artes/jetski-1-hora.png';
 import nascer from '../assets/artes/nascer-do-sol-copacabana.png';
 import capa from '../assets/artes/capa-the-rio-experience.png';
-import lanchaGalera from '../assets/recortes/lancha-galera.png';
-import aereoPier from '../assets/recortes/aereo-pier.png';
-import jetskiPiloto from '../assets/recortes/jetski-piloto.png';
-import casal from '../assets/recortes/casal-por-do-sol.png';
-import kite from '../assets/recortes/por-do-sol-kite.png';
+import lanchaReal from '../assets/fotos/lancha-galera-real.jpg';
+import jetPraia from '../assets/fotos/jetski-copacabana-praia.jpg';
+import casalJoatinga from '../assets/fotos/jetski-casal-joatinga.jpg';
+import droneCurva from '../assets/fotos/drone-jetskis-curva.jpg';
+import droneRastro from '../assets/fotos/drone-jetskis-rastro.jpg';
+import povLancha from '../assets/fotos/jetski-pov-lancha.jpg';
 import type { ImageMetadata } from 'astro';
+
+// Fotos reais da JETCOPA, usadas na história e onde a página pede imagem real.
+export const fotos = { lanchaReal, jetPraia, casalJoatinga, droneCurva, droneRastro, povLancha };
 
 export const contato = {
   site: 'jetcopa.com.br',
@@ -51,7 +54,7 @@ export const servicos: Servico[] = [
     descricao: 'Sua turma, música e o mar do Rio. Lanchas para até 8, 15 ou 25 pessoas.',
     duracoes: ['5 horas'], capacidades: ['8 pessoas', '15 pessoas', '25 pessoas'],
     embarque: ['Barra da Tijuca', 'Marina da Glória', 'Urca'], drone: false,
-    foco: '68% 50%', arte: lanchaGalera, arteAlt: 'Ilustração de amigas comemorando numa lancha ao pôr do sol, com o Pão de Açúcar ao fundo',
+    foco: '50% 42%', arte: lanchaReal, arteAlt: 'Foto real: galera comemorando no flybridge de uma lancha na Baía de Guanabara',
   },
   {
     id: 'nascer-do-sol', nome: 'Nascer do sol', missao: 'Serviço novo',
@@ -68,6 +71,7 @@ export const servicos: Servico[] = [
     id: 'drone', nome: 'Drone', missao: 'Adicional',
     descricao: 'Imagens aéreas do seu jetski, nascer do sol, Wake Board ou Tow-in.',
     duracoes: [], embarque: [], drone: false,
+    foco: '62% 50%', arte: droneCurva, arteAlt: 'Foto real feita por drone: dois jetskis fazendo curva e deixando rastro de espuma no mar',
   },
 ];
 
@@ -79,13 +83,13 @@ export const embarques = [
 ];
 
 export const galeria: { src: ImageMetadata; alt: string }[] = [
-  { src: jetskiPiloto, alt: 'Piloto acelerando um jetski verde com o Pão de Açúcar ao fundo' },
-  { src: jetski10, alt: 'Pôster Jetski 10 minutos' },
-  { src: kite, alt: 'Pôr do sol na orla com kitesurf no céu' },
-  { src: aereoPier, alt: 'Vista aérea de jetskis e lancha no píer' },
+  { src: droneCurva, alt: 'Dois jetskis vistos do drone fazendo curva no mar' },
+  { src: jetPraia, alt: 'Jetski verde na areia de Copacabana com o Pão de Açúcar ao fundo' },
+  { src: casalJoatinga, alt: 'Casal num jetski azul com a Joatinga e a Pedra da Gávea atrás' },
+  { src: povLancha, alt: 'Do guidão do jetski: lancha e outro jetski perto da costa' },
   { src: capa, alt: 'Mosaico JETCOPA The Rio Experience' },
-  { src: jetski1h, alt: 'Pôster Jetski 1 hora com jetskis atracados' },
-  { src: casal, alt: 'Casal no mar ao pôr do sol' },
+  { src: droneRastro, alt: 'Rastro de espuma de dois jetskis visto do alto' },
+  { src: lanchaReal, alt: 'Galera comemorando no flybridge de uma lancha' },
   { src: nascer, alt: 'Pôster Nascer do sol Copacabana' },
-  { src: lanchaGalera, alt: 'Amigas comemorando numa lancha' },
+  { src: jetski10, alt: 'Pôster Jetski 10 minutos' },
 ];

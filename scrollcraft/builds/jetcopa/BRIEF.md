@@ -61,3 +61,10 @@ Início do ato Nascer do sol (~15% do ato): tela escura quase parada antes do so
   Galera da lancha = recorte da arte "The Rio Experience", dançando no cockpit de uma lancha de cabine desenhada em camadas.
 - Espuma no casco: manchas macias ao longo da linha d'água, proa abrindo a água, jato da popa e rastro que fica no mar; tudo engrossa com o acelerador (velocidade da rolagem).
 - Ainda sem fotos/vídeos reais da frota. Quando chegarem, entram no lugar dos recortes (`src/assets/cenas/`).
+
+## Revisão 3 (13/12/2026): fotos e vídeo reais
+- Cliente enviou 6 fotos e 1 vídeo (`src/assets/fotos/`, `public/video/nascer-pov.mp4`).
+- Jetski da Barra = foto real do casal (Joatinga/Pedra da Gávea) recortada; galera da lancha = foto real no flybridge, recortada.
+- Nascer do sol: o cartão passou a ser o vídeo real (ponto de vista do piloto ao amanhecer).
+- Galeria, história e missões (lancha, drone) usam as fotos reais. Jetski de Copacabana segue sendo a arte (não há foto lateral acelerando).
+- Prévia separada: `ARTEFATO=1 npx astro build` gera páginas como arquivos (reservas.html) para hospedar fora do GitHub Pages.
