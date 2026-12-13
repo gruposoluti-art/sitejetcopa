@@ -19,5 +19,8 @@
     "tailwindcss": "^4.3.5"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
 }

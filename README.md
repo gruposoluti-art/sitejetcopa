@@ -7,6 +7,7 @@ Projeto independente (não compartilha código nem histórico com `sitequerorio`
 - [Astro](https://astro.build) — site estático, rápido e com bom SEO
 - [Tailwind CSS v4](https://tailwindcss.com) — estilos (tokens da marca em `src/styles/global.css`)
 - Fontes da marca auto-hospedadas via Fontsource: Archivo Black, Knewave, Montserrat
+- Rolagem: motor [scroll-craft](https://github.com/nateherkai/scroll-craft) (skill em `.claude/skills/scroll-craft`, motor copiado sem alterações em `public/scrollcraft/` e `src/scrollcraft/`). Brief da build em `scrollcraft/builds/jetcopa/BRIEF.md`.
 - `@astrojs/sitemap` — sitemap automático
 
 ## Comandos
@@ -20,19 +21,19 @@ Projeto independente (não compartilha código nem histórico com `sitequerorio`
 ## Estrutura
 ```
 src/
-  assets/       logos/ e artes/ (otimizadas no build pelo Astro)
-  components/   Header, Footer, PosterTitulo, FaixaInfo
-  data/         jetcopa.ts — serviços, preços, saídas, contato (edite aqui)
-  layouts/      BaseLayout (head, SEO, Open Graph)
-  pages/        / (home) e /reservas
-  styles/       global.css (Tailwind + tokens da marca)
-public/         favicon, ícones e imagem de compartilhamento (og-image.jpg)
-docs/           MARCA.md — guia da marca aplicado ao site
+  assets/       logos/, artes/ e recortes/ do mosaico (otimizadas no build)
+  components/   HeroCorrida (jetski Copacabana > jetski Barra > lancha), NascerDoSol,
+                cenas/ (Jetski, Lancha, Cena: ilustrações vetoriais), PosterTitulo, FaixaInfo, Header, Footer
+  data/         jetcopa.ts: serviços, capacidades, saídas, contato, CNPJ (edite aqui)
+  scripts/      corrida.ts (coreografia da rolagem) e montar.ts (liga o motor)
+  styles/       global.css (tokens) e site.css (seções)
+public/         scrollcraft/ (motor), textures/ (ondas do logo, mar), ícones, og-image
+scrollcraft/    BRIEF.md e registro de builds da skill
 ```
 
 ## Pendências
 - [ ] Preços de cada passeio e do drone (`preco` em `src/data/jetcopa.ts`)
 - [ ] Duração e ponto de saída do nascer do sol, Wake Board e Tow-in
-- [ ] Artes para Lancha, Wake Board e Tow-in (hoje usam pôster tipográfico)
-- [ ] WhatsApp / sistema de reservas no site, se houver
+- [ ] Fotos/vídeos reais da frota para substituir as ilustrações vetoriais da corrida
+- [ ] Artes para Wake Board, Tow-in e Drone (hoje usam pôster tipográfico)
 - [ ] Hospedagem / deploy e apontamento do domínio jetcopa.com.br

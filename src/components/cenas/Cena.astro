@@ -1,0 +1,122 @@
+---
+// Um cenário da corrida: céu, sol, morros e orla, informações gigantes e mar.
+// Cada camada tem data-l para o script mover em velocidades diferentes (profundidade).
+interface Props {
+  variante: 'copacabana' | 'barra' | 'baia';
+  indice: number;
+}
+const { variante, indice } = Astro.props;
+const N = '#1a0e0a';
+
+// prédios da orla gerados de forma determinística
+const predios = (x0: number, x1: number, seed: number, hMin: number, hMax: number) => {
+  const out: { x: number; w: number; h: number; janelas: { x: number; y: number }[] }[] = [];
+  let x = x0, s = seed;
+  const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  while (x < x1) {
+    const w = 26 + r() * 34, h = hMin + r() * (hMax - hMin);
+    const janelas = Array.from({ length: Math.floor(h / 22) }, (_, j) => ({ x: x + 6 + r() * (w - 14), y: 640 - h + 10 + j * 20 }))
+      .filter(() => r() > 0.55);
+    out.push({ x, w, h, janelas });
+    x += w + 2 + r() * 6;
+  }
+  return out;
+};
+
+const cfg = {
+  copacabana: {
+    ceu: 'linear-gradient(180deg, #5c140f 0%, #9e0a07 30%, #d63a12 55%, #f08a18 74%, #f8b416 88%)',
+    sol: { cx: 760, r: 92 },
+    predios: predios(0, 700, 11, 40, 120),
+  },
+  barra: {
+    ceu: 'linear-gradient(180deg, #791c15 0%, #bf0102 26%, #e8601a 56%, #f08a18 76%, #f8b416 90%)',
+    sol: { cx: 1180, r: 80 },
+    predios: predios(930, 1600, 5, 50, 140),
+  },
+  baia: {
+    ceu: 'linear-gradient(180deg, #2a0c08 0%, #5c140f 28%, #9e0a07 52%, #d63a12 74%, #f08a18 92%)',
+    sol: { cx: 980, r: 70 },
+    predios: predios(520, 1180, 23, 30, 90),
+  },
+}[variante];
+---
+<div class:list={['cena', `cena--${variante}`]} data-cena={indice}>
+  <div class="cena__ceu" data-l="ceu" style={`background:${cfg.ceu}`}>
+    <svg class="cena__sol" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx={cfg.sol.cx} cy="640" r={cfg.sol.r * 2.4} fill="#f8b416" opacity=".18" />
+      <circle cx={cfg.sol.cx} cy="640" r={cfg.sol.r * 1.6} fill="#f8b416" opacity=".25" />
+      <circle cx={cfg.sol.cx} cy="640" r={cfg.sol.r} fill="#fcf4da" stroke={N} stroke-width="5" />
+      <g stroke="#5c140f" stroke-opacity=".35" stroke-width="10" stroke-linecap="round">
+        <path d="M120 180 h 260 M 200 214 h 160 M 1120 140 h 300 M 1220 176 h 180 M 560 90 h 220" />
+      </g>
+    </svg>
+  </div>
+
+  <svg class="cena__morros" data-l="morros" viewBox="0 280 1600 362" preserveAspectRatio={variante === 'copacabana' ? 'xMaxYMax slice' : variante === 'barra' ? 'xMinYMax slice' : 'xMidYMax slice'} aria-hidden="true">
+    <defs>
+      <linearGradient id={`rocha-${variante}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7a2414" />
+        <stop offset=".55" stop-color="#4a120d" />
+        <stop offset="1" stop-color="#2a0c08" />
+      </linearGradient>
+      <linearGradient id={`mata-${variante}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3d2a10" />
+        <stop offset="1" stop-color="#1f150a" />
+      </linearGradient>
+    </defs>
+
+    {variante === 'copacabana' && (
+      <g stroke={N} stroke-width="5" stroke-linejoin="round">
+        <!-- Morro da Urca (mais baixo, à esquerda) e Pão de Açúcar (alto, à direita), com o bondinho -->
+        <path d="M960 642 C 1000 600, 1048 562, 1108 550 C 1160 541, 1202 560, 1236 594 L 1262 642 Z" fill={`url(#mata-${variante})`} />
+        <path d="M1206 642 C 1222 560, 1246 474, 1286 424 C 1312 392, 1344 386, 1366 406 C 1398 442, 1418 532, 1436 642 Z" fill={`url(#rocha-${variante})`} />
+        <path d="M1290 430 C 1300 470, 1296 540, 1300 600 M 1330 400 C 1346 460, 1352 540, 1356 620" stroke="#2a0c08" stroke-width="3" fill="none" />
+        <path d="M1284 428 C 1308 396, 1340 390, 1362 410" stroke="#f08a18" stroke-width="5" fill="none" stroke-linecap="round" />
+        <path d="M1130 548 L 1322 398" stroke={N} stroke-width="2.5" fill="none" />
+        <rect x="1222" y="466" width="14" height="10" fill="#f8b416" stroke={N} stroke-width="2.5" transform="rotate(-38 1229 471)" />
+        <!-- Leme -->
+        <path d="M720 642 C 760 610, 820 590, 880 600 C 920 608, 950 626, 970 642 Z" fill={`url(#mata-${variante})`} />
+      </g>
+    )}
+    {variante === 'barra' && (
+      <g stroke={N} stroke-width="5" stroke-linejoin="round">
+        <!-- Pedra Bonita (à esquerda) e Pedra da Gávea: topo plano, paredão íngreme do lado do mar -->
+        <path d="M60 642 C 110 602, 170 578, 230 580 C 280 582, 318 606, 350 642 Z" fill={`url(#mata-${variante})`} />
+        <path d="M290 642 C 360 604, 420 566, 470 532 C 492 516, 508 494, 516 468 L 528 432 C 534 410, 552 398, 580 394 L 752 382 C 792 380, 818 396, 826 430 C 836 496, 856 574, 906 642 Z" fill={`url(#mata-${variante})`} />
+        <path d="M528 432 C 534 410, 552 398, 580 394 L 752 382 C 792 380, 818 396, 826 430 C 830 456, 834 478, 840 500 L 520 500 C 522 476, 524 452, 528 432 Z" fill={`url(#rocha-${variante})`} />
+        <path d="M600 400 L 596 496 M 660 392 L 662 498 M 720 386 L 724 498 M 790 388 L 800 496" stroke="#2a0c08" stroke-width="3" fill="none" />
+        <path d="M534 414 C 552 398, 600 392, 752 382 C 790 380, 812 392, 822 418" stroke="#f08a18" stroke-width="5" fill="none" stroke-linecap="round" />
+        <!-- morro baixo de São Conrado à direita -->
+        <path d="M880 642 C 920 614, 980 600, 1040 606 C 1090 612, 1120 628, 1140 642 Z" fill={`url(#mata-${variante})`} />
+      </g>
+    )}
+    {variante === 'baia' && (
+      <g stroke={N} stroke-width="5" stroke-linejoin="round">
+        <!-- Corcovado com o Cristo e o Pão de Açúcar ao fundo, à direita -->
+        <path d="M180 642 C 260 590, 330 520, 380 470 C 400 450, 410 420, 420 392 L 438 392 C 452 430, 500 500, 580 560 C 620 590, 660 614, 700 642 Z" fill={`url(#mata-${variante})`} />
+        <path d="M425 392 L 425 356 M 413 366 L 437 366" stroke="#fcf4da" stroke-width="6" stroke-linecap="round" />
+        <path d="M1290 642 C 1300 590, 1316 540, 1340 512 C 1356 494, 1376 492, 1390 506 C 1410 530, 1424 590, 1434 642 Z" fill={`url(#rocha-${variante})`} />
+        <path d="M1200 642 C 1220 618, 1250 604, 1280 602 C 1300 602, 1310 616, 1318 642 Z" fill={`url(#mata-${variante})`} />
+      </g>
+    )}
+    <g fill="#3a0f0a" stroke={N} stroke-width="3">
+      {cfg.predios.map((p) => (
+        <>
+          <rect x={p.x} y={640 - p.h} width={p.w} height={p.h} />
+          {p.janelas.map((j) => <rect x={j.x} y={j.y} width="6" height="8" fill="#f8b416" stroke="none" />)}
+        </>
+      ))}
+    </g>
+  </svg>
+
+  <div class="cena__info" data-l="info">
+    <slot />
+  </div>
+
+  <div class="cena__mar" data-l="mar" aria-hidden="true">
+    <div class="cena__reflexo" style={`left:${(cfg.sol.cx / 1600) * 100}%`}></div>
+    <div class="cena__ondas cena__ondas--longe"></div>
+    <div class="cena__ondas cena__ondas--perto"></div>
+  </div>
+</div>

@@ -1,0 +1,91 @@
+---
+// Jetski com piloto, vista lateral (bico para a direita). Contorno forte, cores chapadas.
+// A espuma do casco é animada em CSS; o spray de gotas sai de um <canvas> controlado pelo script da corrida.
+interface Props {
+  casco: string;      // cor principal da carenagem
+  faixa: string;      // cor da faixa lateral
+  colete: string;     // cor do colete salva-vidas
+  pele: string;
+  bermuda: string;
+  class?: string;
+}
+const { casco, faixa, colete, pele, bermuda, class: cls = '' } = Astro.props;
+const N = '#1a0e0a';
+
+// bolhas de espuma ao longo da linha d'água do casco (mais volume na popa)
+const hullY = (x: number) => {
+  // curva aproximada do fundo do casco
+  if (x < 470) return 214 + (x - 58) * 0.088 + Math.sin(((x - 58) / 412) * Math.PI) * 14;
+  return 250 - ((x - 470) / 118) * 56;
+};
+const bolhas = Array.from({ length: 34 }, (_, i) => {
+  const x = 40 + i * 16;
+  const popa = Math.max(0, 1 - i / 14);
+  const r = 9 + popa * 14 + ((i * 37) % 7);
+  return { x, y: hullY(Math.min(x, 586)) + 10 + ((i * 13) % 6), r, d: ((i * 0.137) % 0.9).toFixed(2) };
+});
+---
+<div class:list={['jetski', cls]} aria-hidden="true">
+  <svg viewBox="0 0 640 330" class="jetski__svg" overflow="visible">
+    <defs>
+      <linearGradient id={`brilho-${casco.slice(1)}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".35" />
+        <stop offset=".5" stop-color="#fff" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+
+    <!-- linhas de velocidade (intensidade = acelerador) -->
+    <g class="jetski__vel" stroke="#fcf4da" stroke-linecap="round" fill="none">
+      <path d="M-120 120 H 10" stroke-width="5" />
+      <path d="M-170 165 H -20" stroke-width="4" />
+      <path d="M-90 205 H 30" stroke-width="6" />
+    </g>
+
+    <g class="jetski__corpo">
+      <!-- perna de trás (some atrás da carenagem) -->
+      <path d="M318 118 L 336 190" stroke={N} stroke-width="30" stroke-linecap="round" />
+      <path d="M318 118 L 336 190" stroke={pele} stroke-width="21" stroke-linecap="round" />
+
+      <!-- casco inferior -->
+      <path d="M58 214 C 150 252, 360 266, 470 250 C 525 241, 562 222, 588 194 L 560 186 C 515 203, 465 211, 418 211 L 78 194 Z"
+            fill="#2b2320" stroke={N} stroke-width="6" stroke-linejoin="round" />
+      <!-- carenagem -->
+      <path d="M72 194 L 418 211 C 465 211, 515 203, 560 186 L 588 194 C 578 172, 545 157, 498 147 L 425 138 C 405 118, 382 106, 352 104 L 334 138 L 150 148 C 108 151, 82 166, 72 194 Z"
+            fill={casco} stroke={N} stroke-width="6" stroke-linejoin="round" />
+      <path d="M96 184 L 420 200 C 468 200, 516 192, 552 180 L 560 186 C 515 203, 465 211, 418 211 L 78 194 Z" fill={faixa} stroke={N} stroke-width="4" stroke-linejoin="round" />
+      <path d="M72 194 L 418 211 C 465 211, 515 203, 560 186 L 588 194 C 578 172, 545 157, 498 147 L 425 138 C 405 118, 382 106, 352 104 L 334 138 L 150 148 C 108 151, 82 166, 72 194 Z" fill={`url(#brilho-${casco.slice(1)})`} />
+      <path d="M440 148 C 490 155, 536 166, 566 184" stroke="#fcf4da" stroke-opacity=".7" stroke-width="5" stroke-linecap="round" fill="none" />
+      <!-- banco -->
+      <path d="M136 151 C 164 126, 268 121, 338 131 L 336 146 L 150 155 Z" fill="#1f1a18" stroke={N} stroke-width="5" stroke-linejoin="round" />
+      <!-- guidão -->
+      <path d="M348 110 L 374 80" stroke={N} stroke-width="13" stroke-linecap="round" />
+      <path d="M348 110 L 374 80" stroke="#3a3330" stroke-width="6" stroke-linecap="round" />
+      <path d="M354 80 L 398 72" stroke={N} stroke-width="12" stroke-linecap="round" />
+      <!-- popa -->
+      <path d="M58 214 L 62 194 L 80 192" stroke={N} stroke-width="6" fill="none" stroke-linejoin="round" />
+
+      <!-- piloto -->
+      <path d="M236 130 L 322 116" stroke={N} stroke-width="34" stroke-linecap="round" />
+      <path d="M236 130 L 322 116" stroke={bermuda} stroke-width="25" stroke-linecap="round" />
+      <path d="M212 138 C 206 100, 236 62, 280 46 L 318 60 C 304 94, 288 120, 264 142 Z" fill={colete} stroke={N} stroke-width="6" stroke-linejoin="round" />
+      <path d="M236 70 L 262 128 M 260 56 L 286 110" stroke="#fcf4da" stroke-width="4" stroke-linecap="round" />
+      <path d="M300 64 L 340 96 L 380 78" stroke={N} stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <path d="M300 64 L 340 96 L 380 78" stroke={pele} stroke-width="17" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <circle cx="381" cy="77" r="10" fill={pele} stroke={N} stroke-width="5" />
+      <path d="M300 56 L 304 44" stroke={N} stroke-width="20" stroke-linecap="round" />
+      <path d="M300 56 L 304 44" stroke={pele} stroke-width="12" stroke-linecap="round" />
+      <circle cx="312" cy="30" r="22" fill={pele} stroke={N} stroke-width="6" />
+      <path d="M290 26 C 292 6, 318 0, 334 14 L 338 22 L 292 30 Z" fill={N} />
+      <path d="M314 28 L 340 26 L 338 34 L 316 36 Z" fill={N} />
+      <path d="M318 30 L 336 29" stroke={faixa} stroke-width="3" />
+    </g>
+
+    <!-- espuma no casco -->
+    <g class="jetski__espuma" fill="#fcf4da" stroke={N} stroke-width="3">
+      {bolhas.map((b) => <circle cx={b.x} cy={b.y} r={b.r} style={`--d:${b.d}s`} />)}
+    </g>
+    <g class="jetski__espuma jetski__espuma--topo" fill="#fff">
+      {bolhas.filter((_, i) => i % 2 === 0).map((b) => <circle cx={b.x + 6} cy={b.y - 4} r={b.r * 0.55} style={`--d:${b.d}s`} />)}
+    </g>
+  </svg>
+</div>

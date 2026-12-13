@@ -1,31 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PosterTitulo from '../components/PosterTitulo.astro';
-import { contato, servicos, embarques } from '../data/jetcopa';
+import FaixaInfo from '../components/FaixaInfo.astro';
+import IconeWhats from '../components/IconeWhats.astro';
+import { contato, servicos } from '../data/jetcopa';
 ---
-<BaseLayout title="Reservas" description="Reserve seu jetski, lancha, nascer do sol, Wake Board ou Tow-in no Rio pelo direct do @jetcopa. Todos os dias, das 10h às 17h.">
-  <section class="ceu-por-do-sol">
-    <div class="mx-auto max-w-6xl px-5 py-16 md:py-20">
-      <div class="text-5xl md:text-7xl"><PosterTitulo tag="h1" w1="Reservas" w2="Bora marcar" /></div>
-      <p class="mt-10 max-w-xl text-lg font-bold text-creme">Chama no direct, diga a missão, o dia e quantas pessoas. A gente responde rapidinho.</p>
+<BaseLayout title="Reservas" description="Reserve jetski, lancha, nascer do sol, Wake Board ou Tow-in no Rio pelo WhatsApp (21) 96699-6109. Todos os dias, das 10h às 17h.">
+  <section class="secao reservas" data-sc-act="flow" data-sc-drift="#9e0a07">
+    <div class="reservas__topo">
+      <PosterTitulo tag="h1" w1="Reservas" w2="Bora marcar" class="text-5xl md:text-7xl" />
+      <p>Chama no WhatsApp, diga a missão, o dia e quantas pessoas.</p>
+      <a class="cta-whats cta-whats--grande" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats />{contato.ctaLabel}</a>
+      <p class="reservas__fone">{contato.whatsapp} · {contato.horario}</p>
     </div>
-  </section>
-  <section class="mx-auto max-w-6xl px-5 py-16 grid gap-8 md:grid-cols-2">
-    <div class="bg-vermelho text-white p-8">
-      <h2 class="font-titulo uppercase text-2xl">Direct do Instagram</h2>
-      <p class="mt-3 font-semibold">{contato.horario}.</p>
-      <a href={contato.directUrl} target="_blank" rel="noopener"
-         class="mt-6 inline-block rounded-full bg-amarelo text-noite px-6 py-3 font-extrabold uppercase hover:bg-creme">Abrir direct @{contato.instagram}</a>
-    </div>
-    <div class="border-4 border-noite p-8 bg-creme">
-      <h2 class="font-titulo uppercase text-2xl">Na mensagem, conte</h2>
-      <ul class="mt-4 space-y-2 font-semibold text-noite-suave list-disc pl-5">
-        <li>Missão: {servicos.map((s) => s.palavra1).join(', ')}</li>
-        <li>Duração (jetski: 10 min, 30 min ou 1 hora)</li>
-        <li>Ponto de embarque: {embarques.map((e) => e.nome).join(', ')}</li>
-        <li>Data, horário e número de pessoas</li>
-        <li>Se quer o adicional de drone</li>
-      </ul>
+    <div class="reservas__lista">
+      {servicos.filter((s) => s.id !== 'drone').map((s) => (
+        <article class="reservas__item">
+          <h2>{s.nome}{s.novo && <span class="missao__novo missao__novo--inline">Novo</span>}</h2>
+          <p>{s.descricao}</p>
+          <FaixaInfo servico={s} />
+        </article>
+      ))}
     </div>
   </section>
 </BaseLayout>
