@@ -23,8 +23,8 @@
 
 /* Tema do motor scrollcraft: seis cores e duas fontes */
 :root {
-  --sc-canvas: #791c15;
-  --sc-surface: #5c140f;
+  --sc-canvas: #140405;
+  --sc-surface: #240807;
   --sc-ink: #fcf4da;
   --sc-ink-soft: #f2dfae;
   --sc-accent: #f8b416;
@@ -39,18 +39,21 @@
   :focus-visible { outline: 3px solid var(--color-amarelo); outline-offset: 3px; }
 }
 
-/* Fundo vermelho: a cor muda de seção para seção (data-sc-drift) e as ondas do logo ficam por cima */
+/* Fundo escuro em vermelho profundo: a cor muda de seção para seção (data-sc-drift),
+   com o padrão de ondas do fundo do logo bem discreto por cima. */
 .fundo-ondas {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    url("../assets/textures/ondas-jetcopa.svg") 0 0 / 640px 640px,
-    radial-gradient(120% 70% at 50% 0%, rgb(255 80 40 / .22), transparent 60%),
-    linear-gradient(180deg, rgb(26 14 10 / .25), transparent 30%, transparent 70%, rgb(26 14 10 / .35));
+    radial-gradient(90% 60% at 15% 0%, rgb(191 1 2 / .22), transparent 65%),
+    radial-gradient(80% 60% at 90% 100%, rgb(121 28 21 / .35), transparent 70%),
+    linear-gradient(180deg, rgb(8 2 3 / .35), transparent 35%, transparent 65%, rgb(8 2 3 / .5));
 }
+.fundo-ondas::before { content: ""; position: absolute; inset: 0; opacity: .28;
+  background: url("../assets/textures/ondas-jetcopa.svg") 0 0 / 640px 640px; }
 
 /* Céu de pôr do sol: vinho/brasa no topo, sem roxo nem lilás */
 .ceu-por-do-sol {
-  background: linear-gradient(180deg, var(--color-brasa) 0%, var(--color-vermelho) 38%, var(--color-laranja) 72%, var(--color-laranja-sol) 100%);
+  background: linear-gradient(180deg, #140405 0%, #3a0a07 40%, #8a2a0c 78%, #c8561a 100%);
 }
 
 /* Título-pôster: palavra 1 (Archivo Black, creme) + palavra 2 (Knewave, amarelo→laranja).

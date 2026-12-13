@@ -1,0 +1,111 @@
+---
+// Silhuetas realistas dos morros do Rio contra o céu de entardecer, com névoa,
+// textura de rocha e as luzes da orla. A base do SVG encosta no horizonte.
+interface Props { variante: 'copacabana' | 'barra' | 'baia' | 'nascer'; id: string }
+const { variante, id } = Astro.props;
+
+type P = [number, number];
+// contorno com desvios pequenos e determinísticos (borda de rocha, não de vetor liso)
+const rugoso = (pts: P[], seed: number, amp = 0.05): string => {
+  let s = seed;
+  const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280) - 0.5;
+  const sub = (a: P, b: P, d: number): P[] => {
+    if (d === 0) return [a];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const m: P = [(a[0] + b[0]) / 2 + r() * L * amp * 0.5, (a[1] + b[1]) / 2 + r() * L * amp];
+    return [...sub(a, m, d - 1), ...sub(m, b, d - 1)];
+  };
+  const out: P[] = [];
+  for (let i = 0; i < pts.length - 1; i++) out.push(...sub(pts[i], pts[i + 1], 4));
+  out.push(pts[pts.length - 1]);
+  return 'M' + out.map(([x, y]) => `${x.toFixed(1)} ${Math.min(400, y).toFixed(1)}`).join(' L') + ' L1600 400 L0 400 Z';
+};
+
+// prédios da orla: blocos escuros com janelas acesas
+const predios = (x0: number, x1: number, seed: number, hMin: number, hMax: number) => {
+  let s = seed;
+  const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const blocos: { x: number; w: number; h: number }[] = [];
+  const luzes: { x: number; y: number; o: number }[] = [];
+  let x = x0;
+  while (x < x1) {
+    const w = 14 + r() * 26, hgt = hMin + r() * (hMax - hMin);
+    blocos.push({ x, w, h: hgt });
+    for (let yy = 400 - hgt + 5; yy < 396; yy += 6) for (let xx = x + 3; xx < x + w - 3; xx += 5) if (r() > 0.72) luzes.push({ x: xx, y: yy, o: 0.35 + r() * 0.65 });
+    x += w + r() * 3;
+  }
+  return { blocos, luzes };
+};
+
+const C = {
+  copacabana: {
+    longe: [[0, 400], [120, 330], [240, 300], [330, 230], [352, 196], [370, 226], [460, 300], [560, 330], [700, 360], [760, 400]] as P[],
+    perto: [[880, 400], [930, 366], [990, 350], [1040, 352], [1080, 334], [1120, 318], [1160, 322], [1192, 346], [1206, 352], [1220, 300], [1234, 240], [1250, 188], [1268, 148], [1288, 124], [1310, 113], [1334, 117], [1352, 135], [1366, 170], [1378, 230], [1390, 310], [1404, 400]] as P[],
+    cristo: [352, 196] as P,
+    orla: predios(0, 860, 7, 14, 46),
+  },
+  barra: {
+    longe: [[1000, 400], [1080, 352], [1160, 336], [1240, 344], [1330, 320], [1420, 338], [1520, 360], [1600, 372]] as P[],
+    perto: [[60, 400], [120, 344], [190, 306], [250, 300], [300, 318], [336, 296], [372, 250], [404, 196], [426, 150], [446, 116], [500, 104], [600, 96], [676, 100], [716, 116], [738, 160], [756, 230], [782, 300], [830, 352], [900, 384], [960, 400]] as P[],
+    cristo: null,
+    orla: predios(1040, 1600, 3, 20, 92),
+  },
+  baia: {
+    longe: [[0, 400], [80, 340], [170, 290], [250, 214], [272, 180], [292, 212], [360, 280], [470, 330], [560, 360], [620, 400]] as P[],
+    perto: [[1000, 400], [1060, 360], [1120, 338], [1180, 342], [1210, 354], [1226, 300], [1242, 236], [1260, 190], [1282, 160], [1304, 148], [1326, 152], [1344, 176], [1358, 230], [1372, 310], [1388, 400]] as P[],
+    cristo: [272, 180] as P,
+    orla: predios(560, 1020, 19, 10, 34),
+  },
+  nascer: {
+    longe: [[1100, 400], [1180, 372], [1260, 362], [1340, 370], [1420, 388], [1500, 400]] as P[],
+    perto: [[0, 400], [40, 350], [90, 330], [130, 336], [160, 300], [184, 230], [206, 178], [232, 156], [258, 164], [276, 204], [290, 280], [306, 360], [320, 400]] as P[],
+    cristo: null,
+    orla: predios(330, 1100, 29, 12, 40),
+  },
+}[variante];
+const ancora = variante === 'barra' || variante === 'nascer' ? 'xMinYMax' : 'xMaxYMax';
+---
+<svg class="serra" viewBox="0 0 1600 400" preserveAspectRatio={`${ancora} slice`} aria-hidden="true">
+  <defs>
+    <linearGradient id={`${id}-rocha`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e0807" />
+      <stop offset=".5" stop-color="#0e0405" />
+      <stop offset="1" stop-color="#070203" />
+    </linearGradient>
+    <linearGradient id={`${id}-longe`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a1610" />
+      <stop offset="1" stop-color="#2a0c09" />
+    </linearGradient>
+    <linearGradient id={`${id}-nevoa`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d0501a" stop-opacity="0" />
+      <stop offset="1" stop-color="#d0501a" stop-opacity=".34" />
+    </linearGradient>
+    <filter id={`${id}-grao`} x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85 .22" numOctaves="3" seed="4" result="t" />
+      <feColorMatrix in="t" type="matrix" values="0 0 0 0 .55  0 0 0 0 .2  0 0 0 0 .12  0 0 0 .5 -.12" result="g" />
+      <feComposite in="g" in2="SourceGraphic" operator="in" result="gc" />
+      <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="gc" /></feMerge>
+    </filter>
+    <filter id={`${id}-brilho`}><feGaussianBlur stdDeviation="1.4" /></filter>
+  </defs>
+  <path d={rugoso(C.longe, 17, 0.025)} fill={`url(#${id}-longe)`} opacity=".75" />
+  {C.cristo && (
+    <g fill="#f4c27a" opacity=".85" filter={`url(#${id}-brilho)`}>
+      <rect x={C.cristo[0] - 1.6} y={C.cristo[1] - 20} width="3.2" height="20" />
+      <rect x={C.cristo[0] - 9} y={C.cristo[1] - 16} width="18" height="2.6" />
+    </g>
+  )}
+  <rect x="0" y="250" width="1600" height="150" fill={`url(#${id}-nevoa)`} />
+  <path d={rugoso(C.perto, 41, 0.03)} fill={`url(#${id}-rocha)`} />
+  <path d={rugoso(C.perto, 41, 0.03)} fill="none" stroke="#ff7a30" stroke-opacity=".32" stroke-width="1.6" filter={`url(#${id}-brilho)`} />
+  <g fill="#120506">
+    {C.orla.blocos.map((b) => <rect x={b.x} y={400 - b.h} width={b.w} height={b.h} />)}
+  </g>
+  <g fill="#ffc27a">
+    {C.orla.luzes.map((l) => <rect x={l.x} y={l.y} width="2.2" height="2.6" opacity={l.o.toFixed(2)} />)}
+  </g>
+  <g fill="#ffb060" opacity=".7" filter={`url(#${id}-brilho)`}>
+    {C.orla.luzes.filter((_, i) => i % 7 === 0).map((l) => <circle cx={l.x} cy={l.y} r="3" />)}
+  </g>
+  <rect x="0" y="384" width="1600" height="16" fill="#d0501a" opacity=".16" />
+</svg>

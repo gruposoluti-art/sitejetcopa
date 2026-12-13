@@ -1,13 +1,17 @@
 ---
-// Ato 1 · A corrida: palco fixo, três cenas trocadas pelo rastro dos veículos.
+// Ato 1 · A corrida: palco fixo com céu e mar realistas (WebGL), três cenas trocadas
+// pelo rastro dos veículos. Jetskis e galera são recortes das artes da JETCOPA.
+import { Image } from 'astro:assets';
 import Cena from './cenas/Cena.astro';
-import Jetski from './cenas/Jetski.astro';
 import Lancha from './cenas/Lancha.astro';
 import IconeWhats from './IconeWhats.astro';
+import jetA from '../assets/cenas/jetski-a.png';
+import jetB from '../assets/cenas/jetski-b.png';
 import { contato } from '../data/jetcopa';
 ---
-<section class="corrida" data-corrida data-sc-act="pin" data-sc-span="6.2" data-sc-drift="#791c15" aria-label="Jetski e lancha no Rio">
+<section class="corrida" data-corrida data-sc-act="pin" data-sc-span="6.2" data-sc-drift="#140405" aria-label="Jetski e lancha no Rio">
   <div data-sc-stage class="corrida__palco">
+    <canvas class="corrida__gl" aria-hidden="true"></canvas>
     <Cena variante="copacabana" indice={0}>
       <p class="info__pre" data-i>Jetski em</p>
       <h1 class="info__lugar" data-i>Copacabana</h1>
@@ -26,17 +30,17 @@ import { contato } from '../data/jetcopa';
       <p class="info__pre" data-i>Sua turma no mar</p>
       <h2 class="info__lugar" data-i>Lanchas</h2>
       <ul class="info__pills" aria-label="Capacidades">
-        <li data-i>8 pessoas</li><li data-i>15 pessoas</li><li data-i>25 pessoas</li>
+        <li data-i>Até 8 pessoas</li><li data-i>Até 15 pessoas</li><li data-i>Até 25 pessoas</li>
       </ul>
       <p class="info__embarque" data-i>Embarque: Barra da Tijuca · Marina da Glória · Urca</p>
     </Cena>
 
     <div class="corrida__veiculos">
-      <div class="veiculo veiculo--jet" data-veiculo="0">
-        <Jetski casco="#bf0102" faixa="#f8b416" colete="#f08a18" pele="#a8693f" bermuda="#1a0e0a" />
+      <div class="veiculo veiculo--jet veiculo--espelho" data-veiculo="0">
+        <Image src={jetA} alt="" widths={[500]} loading="eager" />
       </div>
       <div class="veiculo veiculo--jet" data-veiculo="1">
-        <Jetski casco="#1f1a18" faixa="#2fbf5a" colete="#bf0102" pele="#6b4128" bermuda="#f8b416" />
+        <Image src={jetB} alt="" widths={[500]} loading="eager" />
       </div>
       <div class="veiculo veiculo--lancha" data-veiculo="2">
         <Lancha />
@@ -44,10 +48,9 @@ import { contato } from '../data/jetcopa';
     </div>
 
     <canvas class="corrida__spray" aria-hidden="true"></canvas>
-    <div class="corrida__frente" aria-hidden="true"></div>
 
     <div class="corrida__rodape">
-      <p class="corrida__saida"><span data-saida="0">Saída: Copacabana</span><span data-saida="1">Saída: Barra da Tijuca</span><span data-saida="2">Lanchas de 8, 15 e 25 lugares</span></p>
+      <p class="corrida__saida"><span data-saida="0">Saída: Copacabana</span><span data-saida="1">Saída: Barra da Tijuca</span><span data-saida="2">Lanchas para até 8, 15 e 25 pessoas</span></p>
       <a class="cta-whats" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats />{contato.ctaLabel}</a>
     </div>
   </div>

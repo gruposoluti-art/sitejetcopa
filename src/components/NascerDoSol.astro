@@ -4,30 +4,13 @@ import { Image } from 'astro:assets';
 import PosterTitulo from './PosterTitulo.astro';
 import IconeWhats from './IconeWhats.astro';
 import nascer from '../assets/artes/nascer-do-sol-copacabana.png';
+import Serra from './cenas/Serra.astro';
 import { contato } from '../data/jetcopa';
-const N = '#1a0e0a';
 ---
-<section id="nascer-do-sol" class="nascer" data-nascer data-sc-act="pin" data-sc-span="3.6" data-sc-drift="#4a0f0b" aria-label="Nascer do sol em Copacabana, serviço novo">
+<section id="nascer-do-sol" class="nascer" data-nascer data-sc-act="pin" data-sc-span="3.6" data-sc-drift="#0e0405" aria-label="Nascer do sol em Copacabana, serviço novo">
   <div data-sc-stage class="nascer__palco">
-    <div class="nascer__ceu nascer__ceu--noite"></div>
-    <div class="nascer__ceu nascer__ceu--dia" data-n="dia"></div>
-    <svg class="nascer__sol" data-n="sol" viewBox="0 0 400 400" aria-hidden="true">
-      <circle cx="200" cy="200" r="190" fill="#f8b416" opacity=".16" />
-      <circle cx="200" cy="200" r="140" fill="#f8b416" opacity=".28" />
-      <circle cx="200" cy="200" r="96" fill="#fcf4da" stroke={N} stroke-width="6" />
-    </svg>
-    <svg class="nascer__orla" viewBox="0 380 1600 262" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
-      <g stroke={N} stroke-width="5" stroke-linejoin="round">
-        <path d="M-10 642 C 20 600, 50 560, 90 548 C 130 538, 160 556, 190 590 L 210 642 Z" fill="#2a0c08" />
-        <path d="M150 642 C 164 570, 186 500, 218 462 C 238 438, 262 434, 278 452 C 302 480, 318 560, 332 642 Z" fill="#2a0c08" />
-      </g>
-      <g fill="#24090a" stroke={N} stroke-width="3">
-        <rect x="340" y="590" width="40" height="52" /><rect x="384" y="570" width="34" height="72" /><rect x="422" y="596" width="46" height="46" />
-        <rect x="472" y="580" width="30" height="62" /><rect x="506" y="602" width="52" height="40" /><rect x="562" y="612" width="44" height="30" />
-      </g>
-    </svg>
-    <div class="nascer__mar" aria-hidden="true"><div class="nascer__reflexo" data-n="reflexo"></div></div>
-
+    <canvas class="nascer__gl" aria-hidden="true"></canvas>
+    <div class="nascer__serra"><Serra variante="nascer" id="s-nascer" /></div>
     <div class="nascer__conteudo">
       <div class="nascer__texto">
         <p class="selo-novo" data-n="selo"><span>Novo</span><small>serviço</small></p>

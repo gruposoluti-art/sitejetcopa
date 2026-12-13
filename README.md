@@ -21,11 +21,11 @@ Projeto independente (não compartilha código nem histórico com `sitequerorio`
 ## Estrutura
 ```
 src/
-  assets/       logos/, artes/ e recortes/ do mosaico (otimizadas no build)
+  assets/       logos/, artes/, recortes/ do mosaico e cenas/ (jetskis e galera sem fundo, recortados das artes)
   components/   HeroCorrida (jetski Copacabana > jetski Barra > lancha), NascerDoSol,
-                cenas/ (Jetski, Lancha, Cena: ilustrações vetoriais), PosterTitulo, FaixaInfo, Header, Footer
+                cenas/ (Cena, Serra: morros em silhueta; Lancha: casco + galera recortada), PosterTitulo, FaixaInfo, Header, Footer
   data/         jetcopa.ts: serviços, capacidades, saídas, contato, CNPJ (edite aqui)
-  scripts/      corrida.ts (coreografia da rolagem) e montar.ts (liga o motor)
+  scripts/      corrida.ts (coreografia da rolagem), marGL.ts (céu e mar em WebGL) e montar.ts (liga o motor)
   styles/       global.css (tokens) e site.css (seções)
 public/         scrollcraft/ (motor), textures/ (ondas do logo, mar), ícones, og-image
 scrollcraft/    BRIEF.md e registro de builds da skill
@@ -34,6 +34,6 @@ scrollcraft/    BRIEF.md e registro de builds da skill
 ## Pendências
 - [ ] Preços de cada passeio e do drone (`preco` em `src/data/jetcopa.ts`)
 - [ ] Duração e ponto de saída do nascer do sol, Wake Board e Tow-in
-- [ ] Fotos/vídeos reais da frota para substituir as ilustrações vetoriais da corrida
+- [ ] Fotos/vídeos reais da frota para substituir os recortes das artes na corrida (`src/assets/cenas/`)
 - [ ] Artes para Wake Board, Tow-in e Drone (hoje usam pôster tipográfico)
 - [ ] Hospedagem / deploy e apontamento do domínio jetcopa.com.br

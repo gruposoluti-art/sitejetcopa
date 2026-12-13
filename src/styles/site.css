@@ -13,24 +13,18 @@
 .cta-whats--grande { font-size: 1.1rem; padding: .95em 1.8em; box-shadow: 5px 5px 0 var(--color-noite); }
 
 /* ---------- ato 1: a corrida ---------- */
-.corrida__palco { --hz: 63%; --thr: 0; background: #2a0c08; }
-.cena { position: absolute; inset: 0; overflow: hidden; }
-.cena[data-cena="1"], .cena[data-cena="2"] { clip-path: inset(0 100% 0 0); }
+.corrida__palco { --hz: 62%; --thr: 0; background: linear-gradient(180deg, #0b0405 0%, #3a0a07 50%, #8a2a0c 62%, #061012 63%, #020607 100%); overflow: hidden; }
+.corrida__gl, .nascer__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cena { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cena[data-cena="1"] { clip-path: inset(0 100% 0 0); }
+.cena[data-cena="2"] { clip-path: inset(0 0 0 100%); }
 .cena > * { will-change: transform; }
-.cena__ceu { position: absolute; inset: 0 0 calc(100% - var(--hz)) 0; }
-.cena__sol { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cena__morros { position: absolute; left: -4%; width: 108%; height: 36vh; bottom: calc(100% - var(--hz) - 2px); }
-.cena__info { position: absolute; inset: 15vh 0 auto 0; display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2; padding-inline: 1rem; }
-.cena__mar { position: absolute; inset: var(--hz) 0 0 0; z-index: 3; border-top: 4px solid var(--color-noite);
-  background: linear-gradient(180deg, #f08a18 0%, #d63a12 12%, #9e0a07 36%, #5c140f 66%, #123c38 100%); }
-.cena--baia .cena__mar { background: linear-gradient(180deg, #d63a12 0%, #9e0a07 16%, #5c140f 50%, #2a0c08 78%, #0e3a38 100%); }
-.cena__reflexo { position: absolute; top: 0; width: 16vw; height: 62%; translate: -50% 0; opacity: .75;
-  background: repeating-linear-gradient(180deg, rgb(252 244 218 / .9) 0 5px, transparent 5px 15px);
-  -webkit-mask: linear-gradient(180deg, #000 10%, transparent); mask: linear-gradient(180deg, #000 10%, transparent); }
-.cena__ondas { position: absolute; left: 0; right: 0; background-image: url("../assets/textures/mar-ondas.svg"); }
-.cena__ondas--longe { top: 6%; height: 34%; background-size: 300px 88px; opacity: .55; }
-.cena__ondas--perto { top: 36%; bottom: 0; background-size: 560px 163px; opacity: .8; }
-
+.cena__serra { position: absolute; left: -4%; width: 108%; height: max(30vh, 27vw); bottom: calc(100% - var(--hz)); }
+.serra { width: 100%; height: 100%; display: block; }
+.cena__info { position: absolute; inset: 14vh 0 auto 0; display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2; padding-inline: 1rem; pointer-events: auto; }
+/* escurece só atrás do texto, não a cena inteira */
+.cena__info::before { content: ""; position: absolute; inset: -8vh -10vw -4vh; z-index: -1; pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(8 2 3 / .55), transparent 75%); }
 .info__pre { font-family: var(--font-pincel); color: var(--color-amarelo); font-size: clamp(1.6rem, 3.6vw, 3.4rem); line-height: 1;
   transform: rotate(-4deg); -webkit-text-stroke: .12em var(--color-noite); paint-order: stroke fill; margin: 0 0 .1em; }
 .info__lugar { font-family: var(--font-titulo); text-transform: uppercase; color: var(--color-creme); line-height: .9; letter-spacing: -.02em;
@@ -44,23 +38,22 @@
 .info__embarque { margin-top: 1rem; background: rgb(26 14 10 / .78); color: var(--color-creme); font-weight: 800; padding: .45em .9em; font-size: clamp(.85rem, 1.5vw, 1.15rem); }
 
 .corrida__veiculos { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
-.veiculo { position: absolute; left: 50%; bottom: 6vh; will-change: transform; }
-.veiculo--jet { --w: min(46vw, 620px); width: var(--w); margin-left: calc(var(--w) / -2); }
-.veiculo--lancha { --w: min(66vw, 920px); width: var(--w); margin-left: calc(var(--w) / -2); bottom: 3vh; }
-.veiculo[data-veiculo="1"], .veiculo[data-veiculo="2"] { transform: translateX(-140vw); }
-.jetski__svg, .lancha__svg { width: 100%; height: auto; overflow: visible; }
-.jetski__vel { opacity: var(--thr); transition: opacity .2s linear; }
-.jetski__espuma { transform-box: fill-box; transform-origin: 50% 80%; transform: scaleY(calc(.85 + var(--thr) * .6)); }
-.jetski__espuma circle { transform-box: fill-box; transform-origin: center; animation: borbulha .42s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1); }
-@keyframes borbulha { from { transform: scale(.78) translateY(2px); } to { transform: scale(1.12) translateY(-3px); } }
-.dancante { transform-box: view-box; animation: danca .5s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1); }
-.dancante__bracos { transform-box: view-box; animation: bracos .5s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1); }
-@keyframes danca { from { transform: rotate(-5deg) translateY(0); } to { transform: rotate(5deg) translateY(-7px); } }
-@keyframes bracos { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+.veiculo { position: absolute; left: 50%; bottom: 7vh; will-change: transform; }
+.veiculo img { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 14px rgb(0 0 0 / .45)) brightness(.92) saturate(1.05); }
+.veiculo--espelho img { transform: scaleX(-1); }
+.veiculo--jet { --w: min(40vw, 560px); width: var(--w); margin-left: calc(var(--w) / -2); }
+.veiculo--lancha { --w: min(66vw, 940px); width: var(--w); margin-left: calc(var(--w) / -2); bottom: 1vh; }
+.veiculo[data-veiculo="1"] { transform: translateX(140vw); }
+.veiculo[data-veiculo="2"] { transform: translateX(-150vw); }
+
+.lancha { position: relative; }
+.lancha__galera { position: absolute; left: 4%; bottom: 36%; width: 27%; animation: danca .46s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.lancha__galera img { width: 100%; height: auto; display: block; filter: brightness(.82) saturate(.95) sepia(.08);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 4%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 4%, #000 94%, transparent); }
+.lancha__casco { position: relative; width: 100%; height: auto; display: block; }
+@keyframes danca { 0% { transform: translateY(0) rotate(-.8deg); } 100% { transform: translateY(-2.2%) rotate(.8deg); } }
 
 .corrida__spray { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 11; pointer-events: none; }
-.corrida__frente { position: absolute; left: 0; right: 0; bottom: 0; height: 8vh; z-index: 12; pointer-events: none;
-  background: url("../assets/textures/mar-ondas.svg") 0 0 / 420px 122px, linear-gradient(180deg, rgb(18 60 56 / 0), rgb(18 60 56 / .85) 60%); }
 .corrida__rodape { position: absolute; left: 0; right: 0; bottom: 2.5vh; z-index: 20; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-inline: clamp(1rem, 4vw, 3rem); }
 .corrida__saida { display: grid; margin: 0; }
 .corrida__saida span { grid-area: 1 / 1; background: rgb(26 14 10 / .82); color: var(--color-creme); font-weight: 800; padding: .5em .9em; font-size: .95rem; opacity: 0; transition: opacity .25s; }
@@ -68,34 +61,26 @@
 
 @media (max-width: 760px) {
   .corrida__palco { --hz: 60%; }
-  .cena__info { top: 14vh; }
-  .veiculo--jet { --w: 92vw; bottom: 13vh; }
-  .veiculo--lancha { --w: 118vw; bottom: 12vh; }
+  .cena__info { top: 13vh; }
+  .veiculo--jet { --w: 84vw; bottom: 15vh; }
+  .veiculo--lancha { --w: 120vw; bottom: 13vh; }
   .corrida__rodape { flex-direction: column; align-items: center; bottom: 2vh; }
   .corrida__saida span { font-size: .8rem; }
-  .cena__morros { height: 26vh; }
+  .cena__serra { height: 22vh; }
 }
 
 /* sem animação: cenas empilhadas, cada veículo dentro da sua cena */
 .corrida.estatico .corrida__palco { position: relative; height: auto; }
 .corrida.estatico .cena { position: relative; height: 100svh; clip-path: none; }
 .corrida.estatico .veiculo { transform: none !important; z-index: 10; }
-.corrida.estatico .corrida__spray, .corrida.estatico .corrida__frente { display: none; }
+.corrida.estatico .corrida__spray, .corrida.estatico .corrida__gl { display: none; }
+.corrida.estatico .cena { background: linear-gradient(180deg, #0b0405 0%, #3a0a07 50%, #8a2a0c 62%, #061012 63%, #020607 100%); }
 .corrida.estatico .corrida__rodape { position: relative; padding-block: 1.5rem; bottom: auto; }
 .corrida.estatico .corrida__saida { display: none; }
 
 /* ---------- ato 2: nascer do sol (pico) ---------- */
-.nascer__palco { --hz: 70%; background: #120807; }
-.nascer__ceu { position: absolute; inset: 0 0 calc(100% - var(--hz)) 0; }
-.nascer__ceu--noite { background: linear-gradient(180deg, #0d0605 0%, #1f0907 45%, #4a120d 100%); }
-.nascer__ceu--dia { background: linear-gradient(180deg, #791c15 0%, #bf0102 34%, #e8601a 66%, #f8b416 100%); opacity: 0; }
-.nascer__sol { position: absolute; left: 54%; bottom: calc(100% - var(--hz)); width: min(36vw, 440px); translate: -50% 50%; transform: translateY(60%); }
-.nascer__orla { position: absolute; left: 0; width: 100%; height: 24vh; bottom: calc(100% - var(--hz) - 2px); }
-.nascer__mar { position: absolute; inset: var(--hz) 0 0 0; border-top: 4px solid var(--color-noite);
-  background: url("../assets/textures/mar-ondas.svg") 0 10% / 520px 152px, linear-gradient(180deg, #e8601a 0%, #9e0a07 30%, #5c140f 70%, #2a0c08 100%); }
-.nascer__reflexo { position: absolute; left: 54%; top: 0; width: 18vw; height: 90%; translate: -50% 0; opacity: 0;
-  background: repeating-linear-gradient(180deg, rgb(252 244 218 / .95) 0 5px, transparent 5px 15px);
-  -webkit-mask: linear-gradient(180deg, #000 20%, transparent); mask: linear-gradient(180deg, #000 20%, transparent); }
+.nascer__palco { --hz: 70%; --dia: 0; background: #070203; overflow: hidden; }
+.nascer__serra { position: absolute; left: 0; width: 100%; height: 26vh; bottom: calc(100% - var(--hz)); opacity: calc(.55 + var(--dia) * .45); }
 .nascer__conteudo { position: absolute; inset: 0; z-index: 5; max-width: 76rem; margin-inline: auto; padding: 13vh clamp(1rem, 4vw, 3rem) 6vh;
   display: grid; grid-template-columns: 1.15fr .85fr; gap: 2rem; align-items: center; }
 .nascer__texto { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; }
@@ -118,9 +103,7 @@
   .selo-novo small { font-size: .6rem; }
   .nascer__desc { font-size: .95rem; }
   .nascer__arte { position: absolute; right: 5vw; bottom: 4vh; width: 34vw; }
-  .nascer__sol { left: 58%; width: 62vw; }
-  .nascer__reflexo { left: 58%; width: 30vw; }
-  .nascer__orla { height: 14vh; }
+  .nascer__serra { height: 15vh; }
 }
 .nascer.estatico .nascer__palco { position: relative; min-height: 100svh; }
 
@@ -165,7 +148,7 @@
 .missao__tipo span { font-family: var(--font-titulo); text-transform: uppercase; color: var(--color-creme); font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: .95;
   -webkit-text-stroke: .08em var(--color-noite); paint-order: stroke fill; text-shadow: .05em .06em 0 var(--color-noite); }
 .missao__tipo--drone span { font-size: clamp(1.4rem, 2.2vw, 2rem); }
-.missao__tipo--drone { background: radial-gradient(circle at 50% 38%, #f8b416 0 18%, transparent 19%), linear-gradient(180deg, #e8601a, #791c15 70%, #0e5e5c); }
+.missao__tipo--drone { background: radial-gradient(circle at 50% 38%, #f8b416 0 18%, transparent 19%), linear-gradient(180deg, #8a2a0c, #3a0a07 60%, #0a2423); }
 .missao__tipo em { font-family: var(--font-pincel); font-style: normal; color: var(--color-amarelo); font-size: clamp(1.4rem, 2.2vw, 2rem); -webkit-text-stroke: .12em var(--color-noite); paint-order: stroke fill; transform: rotate(-4deg); margin-top: .3em; }
 .missao__novo { position: absolute; bottom: 1.2rem; left: 50%; translate: -50% 0; clip-path: none !important; background: var(--color-amarelo); color: var(--color-noite);
   font-family: var(--font-titulo); text-transform: uppercase; padding: .2em .8em; border: 3px solid var(--color-noite); border-radius: 999px; box-shadow: 3px 3px 0 var(--color-noite); }
@@ -182,8 +165,8 @@
 }
 
 .fecho__caixa { max-width: 62rem; margin-inline: auto; display: flex; flex-direction: column; align-items: center; gap: 1.6rem; text-align: center;
-  border: 3px solid rgb(252 244 218 / .75); border-radius: 28px; padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
-  background: url("../assets/textures/ondas-jetcopa.svg") 0 0 / 520px, linear-gradient(135deg, #e8601a 0%, #bf0102 55%, #791c15 100%);
+  border: 2px solid rgb(248 180 22 / .55); border-radius: 28px; padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+  background: url("../assets/textures/ondas-jetcopa.svg") 0 0 / 520px, linear-gradient(135deg, #5a0d09 0%, #2a0707 55%, #120405 100%);
   box-shadow: 10px 10px 0 var(--color-noite); }
 .fecho__caixa p { max-width: 36rem; margin: 0; font-size: 1.1rem; }
 
@@ -213,3 +196,9 @@
 .faixa__drone { background: var(--color-creme); color: var(--color-noite); border-radius: 999px; padding: .1em .6em; font-size: .75rem; font-weight: 800; }
 .faixa__cta { margin-left: auto; display: inline-flex; align-items: center; gap: .35em; background: var(--color-amarelo); color: var(--color-noite); border-radius: 999px; padding: .35em .9em; font-size: .75rem; font-weight: 800; text-transform: uppercase; }
 .faixa__cta svg { width: 1.1em; height: 1.1em; }
+
+/* cena da lancha: informações mais compactas para a galera caber embaixo */
+.cena--baia .cena__info { top: 11vh; }
+.cena--baia .info__lugar { font-size: clamp(2.6rem, 9vw, 9rem); }
+.cena--baia .info__pills li { font-size: clamp(.95rem, 2.2vw, 2.1rem); }
+.cena--baia .info__embarque { margin-top: .7rem; }

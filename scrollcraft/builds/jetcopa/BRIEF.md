@@ -51,3 +51,13 @@ Cenas distintas, ligadas por um palco fixo no início (as três cenas da corrida
 
 ## Silêncio autoral
 Início do ato Nascer do sol (~15% do ato): tela escura quase parada antes do sol subir. Não é rolagem morta.
+
+## Revisão 2 (13/12/2026, pedido do cliente)
+- Cliente: "O fundo deve ser escuro para que não tenha poluição visual. Os desenhos devem ser realistas." e "Não quero que seja igual ao GTA mas que seja parecido."
+- Fundo: vermelho profundo quase preto (#140405 → #3f0a08), ainda mudando de seção para seção; ondas do logo a 28% de opacidade.
+- Corrida e nascer do sol: céu e mar renderizados em tempo real (WebGL, `src/scripts/marGL.ts`): nuvens, sol, caminho de luz e brilho na água.
+  Morros (Pão de Açúcar, Pedra da Gávea, Corcovado) em silhueta de entardecer com névoa, contorno de luz e luzes da orla (`cenas/Serra.astro`).
+- Veículos: recortes das artes da JETCOPA (jetski verde da capa; o da Barra é o mesmo modelo em vermelho, espelhado, vindo da direita).
+  Galera da lancha = recorte da arte "The Rio Experience", dançando no cockpit de uma lancha de cabine desenhada em camadas.
+- Espuma no casco: manchas macias ao longo da linha d'água, proa abrindo a água, jato da popa e rastro que fica no mar; tudo engrossa com o acelerador (velocidade da rolagem).
+- Ainda sem fotos/vídeos reais da frota. Quando chegarem, entram no lugar dos recortes (`src/assets/cenas/`).

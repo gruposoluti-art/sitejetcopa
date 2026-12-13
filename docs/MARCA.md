@@ -9,7 +9,7 @@ Guia completo (cores, logos, componentes, artes): https://claude.ai/artifact/Cwf
 | Título-pôster (palavra 1 Archivo Black + palavra 2 Knewave, contorno brasa + noite, pincel laranja) | `src/components/PosterTitulo.astro` |
 | Faixa de informações (preço, duração, embarque, + DRONE, CTA) | `src/components/FaixaInfo.astro` |
 | Animação de rolagem (corrida, nascer do sol) | `src/components/HeroCorrida.astro`, `NascerDoSol.astro`, `src/scripts/corrida.ts` |
-| Ilustrações vetoriais (jetski, lancha, cenários) | `src/components/cenas/` |
+| Cenários (morros, lancha) e céu/mar WebGL | `src/components/cenas/`, `src/scripts/marGL.ts` |
 | Serviços, durações, saídas, drone, preços, contato | `src/data/jetcopa.ts` |
 | Logos (creme = padrão sobre fundos escuros/vermelhos; noite = fundos claros) | `src/assets/logos/` |
 | Artes de referência | `src/assets/artes/` |
@@ -21,7 +21,7 @@ turquesa `#0E5E5C` (só água/jets, até ~10%).
 
 ## Mudanças pedidas pelo cliente (dez/2026)
 - **Rosa removido da paleta.** Contorno interno dos títulos passou a `brasa`, traço de pincel a `laranja`, selo de drone a `creme`.
-- **Fundo vermelho** em gradiente que muda de seção para seção (`data-sc-drift` em cada seção) com o padrão de ondas inspirado no fundo do logo (`public/textures/ondas-jetcopa.svg`).
+- **Fundo escuro** (vermelho profundo quase preto, sem poluição visual) em gradiente que muda de seção para seção (`data-sc-drift` em cada seção) com o padrão de ondas inspirado no fundo do logo (`public/textures/ondas-jetcopa.svg`).
 - Contato: WhatsApp (21) 96699-6109 (w.app/jetcopa) · CNPJ e CADASTUR 68.256.356/0001-24.
 - Lanchas para 8, 15 e 25 pessoas, embarques Barra da Tijuca, Marina da Glória e Urca. Nascer do sol = serviço novo.
 
