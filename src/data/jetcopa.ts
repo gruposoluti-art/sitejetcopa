@@ -10,6 +10,8 @@ import droneCurva from '../assets/fotos/drone-jetskis-curva.jpg';
 import droneRastro from '../assets/fotos/drone-jetskis-rastro.jpg';
 import povLancha from '../assets/fotos/jetski-pov-lancha.jpg';
 import supNascer from '../assets/fotos/sup-nascer-real.jpg';
+import towOnda from '../assets/fotos/towin-onda-drone.jpg';
+import towPerto from '../assets/fotos/towin-onda-perto.jpg';
 import type { ImageMetadata } from 'astro';
 
 export const contato = {
@@ -38,6 +40,7 @@ export interface Servico {
   local: string[];
   horario: string;        // quando dá para fazer
   aPartir?: string;       // preço de entrada mostrado no cartão da home
+  promo?: string;         // promoção em destaque no cartão e no briefing
   duracoes: string[];
   capacidades?: string[];
   comoFunciona: { titulo: string; texto: string }[];
@@ -59,6 +62,7 @@ export const servicos: Servico[] = [
     local: ['Copacabana'], duracoes: [],
     horario: 'O Nascer do Sol sai antes do amanhecer, no horário do sol de cada dia. O stand up também pode ser feito em qualquer horário das 10h às 17h.',
     aPartir: 'R$ 130',
+    promo: 'Promoção: R$ 200 por pessoa com drone',
     comoFunciona: [
       { titulo: 'Reserva', texto: 'Chame no WhatsApp com a data e quantas pessoas. Para o Nascer do Sol, a gente confirma o horário de encontro pelo horário do sol do dia. Fora dele, escolha qualquer horário das 10h às 17h.' },
       { titulo: 'Encontro na areia', texto: 'Você chega na areia de Copacabana, recebe a prancha, o remo e as orientações de segurança.' },
@@ -133,10 +137,11 @@ export const servicos: Servico[] = [
       { item: 'Wake Board', detalhe: '1 hora · Barra da Tijuca', preco: 'R$ 800' },
       { item: 'Tow-in', detalhe: '1 hora · Barra da Tijuca', preco: 'R$ 1.000' },
     ],
-    foto: droneRastro, fotoAlt: 'Dois jetskis da JETCOPA vistos pelo drone, com rastro de espuma no mar', foco: '50% 50%',
+    foto: towOnda, fotoAlt: 'Surfista de colete amarelo descendo uma onda grande no Tow-in, com o jetski de apoio ao fundo, visto do drone', foco: '50% 50%',
     galeria: [
+      { src: towOnda, alt: 'Tow-in visto do drone: surfista na parede da onda e o jetski logo atrás' },
+      { src: towPerto, alt: 'Surfista de colete amarelo cavando a onda no Tow-in, com spray de água' },
       { src: droneRastro, alt: 'Rastro de espuma de dois jetskis visto do alto' },
-      { src: droneCurva, alt: 'Jetskis fazendo curva vistos do drone' },
     ],
   },
   {

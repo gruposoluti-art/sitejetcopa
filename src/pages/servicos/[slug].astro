@@ -17,7 +17,7 @@ const temPreco = s.valores.some((v) => v.preco);
 <BaseLayout title={s.nome} description={`${s.resumo} Reserve pelo WhatsApp ${contato.whatsapp}.`}>
   <section class={`briefing briefing--f${s.fase}`}>
     <div class="briefing__foto">
-      <Image src={s.foto} alt={s.fotoAlt} widths={[320]} sizes="320px" loading="eager" style={`object-position:${s.foco ?? '50% 50%'}`} />
+      <Image src={s.foto} alt={s.fotoAlt} widths={[800, 1400, 2000]} sizes="100vw" loading="eager" style={`object-position:${s.foco ?? '50% 50%'}`} />
     </div>
     <div class="briefing__texto">
       <div class="briefing__caixa">
@@ -30,6 +30,7 @@ const temPreco = s.valores.some((v) => v.preco);
             {[...(s.capacidades ?? []), ...s.duracoes].map((c) => <li>{c}</li>)}
             {s.local.length > 0 && <li>Saída: {s.local.join(' · ')}</li>}
             {s.aPartir && <li>A partir de {s.aPartir}</li>}
+            {s.promo && <li class="chip--promo">{s.promo}</li>}
           </ul>
           <a class="botao botao--grande" href={`${contato.whatsappUrl}`} target="_blank" rel="noopener"><IconeWhats />Aceitar a missão</a>
         </div>

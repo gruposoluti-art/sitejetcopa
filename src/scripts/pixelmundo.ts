@@ -84,18 +84,30 @@ export function criarMundo(canvas: HTMLCanvasElement, jetSrc: string, lanchaSrc:
   const lancha = new Image(); lancha.src = lanchaSrc;
   const tinta = document.createElement('canvas');
   const tctx = tinta.getContext('2d')!;
-  type Gota = { x: number; y: number; vx: number; vy: number; vida: number; max: number; tipo: 0 | 1 };
+  type Gota = { x: number; y: number; vx: number; vy: number; vida: number; max: number; tipo: 0 | 1; s: number };
   const gotas: Gota[] = [];
 
   const medir = () => {
     const vw = canvas.parentElement!.clientWidth, vh = canvas.parentElement!.clientHeight;
-    P = Math.max(2, Math.min(Math.floor(vh / 180), Math.floor(vw / (vw < 760 ? 125 : 170))));
+    P = Math.max(2, Math.min(Math.floor(vh / 128), Math.floor(vw / (vw < 760 ? 125 : 150))));
     W = Math.ceil(vw / P); H = Math.ceil(vh / P);
     canvas.width = W; canvas.height = H;
     canvas.style.width = `${W * P}px`; canvas.style.height = `${H * P}px`;
     img = ctx.createImageData(W, H); buf = new Uint32Array(img.data.buffer);
   };
-  const px = (x: number, y: number, c: number) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < W && y < H) buf[y * W + x] = c; };
+  // zoom dos personagens: cada pixel lógico vira um bloco zS×zS, a partir da âncora (zA, zB) na linha d'água
+  let zA = 0, zB = 0, zS = 1;
+  const zx = (x: number) => Math.round(zA + (x - zA) * zS), zy = (y: number) => Math.round(zB + (y - zB) * zS);
+  const zoom = (a: number, b: number, s: number) => { zA = a; zB = b; zS = s; };
+  const px1 = (x: number, y: number, c: number) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < W && y < H) buf[y * W + x] = c; };
+  const px = (x: number, y: number, c: number) => {
+    if (zS === 1) { px1(x, y, c); return; }
+    const X = zx(x | 0), Y = zy(y | 0);
+    for (let j = 0; j < zS; j++) for (let i = 0; i < zS; i++) px1(X + i, Y + j, c);
+  };
+  const gota = (g: Omit<Gota, 'x' | 'y' | 's'> & { x: number; y: number }) => {
+    gotas.push({ ...g, x: zA + (g.x - zA) * zS, y: zB + (g.y - zB) * zS, vx: g.vx * zS, vy: g.vy * zS, s: zS });
+  };
   const ret = (x: number, y: number, w: number, h: number, c: number) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) px(x + i, y + j, c); };
   const linha = (x0: number, y0: number, x1: number, y1: number, c: number) => {
     x0 |= 0; y0 |= 0; x1 |= 0; y1 |= 0;
@@ -162,7 +174,7 @@ export function criarMundo(canvas: HTMLCanvasElement, jetSrc: string, lanchaSrc:
     // braços até o remo
     linha(x + inc, y - 8, Math.round(lerp(topoX, paX, 0.15)), Math.round(lerp(topoY, paY, 0.15)), pele);
     linha(x + inc, y - 7, Math.round(lerp(topoX, paX, 0.42)), Math.round(lerp(topoY, paY, 0.42)), pele);
-    if (c < 0.12) for (let n = 0; n < 2; n++) gotas.push({ x: paX + (Math.random() - 0.5) * 3, y: paY - 1, vx: -0.3 - Math.random() * 0.6, vy: -0.6 - Math.random() * 0.8, vida: 0, max: 14 + Math.random() * 8, tipo: 0 });
+    if (c < 0.12) for (let n = 0; n < 2; n++) gota({ x: paX + (Math.random() - 0.5) * 3, y: paY - 1, vx: -0.3 - Math.random() * 0.6, vy: -0.6 - Math.random() * 0.8, vida: 0, max: 14 + Math.random() * 8, tipo: 0 });
     void L;
   };
   // wakeboarder inclinado para trás, prancha nos pés
@@ -198,8 +210,9 @@ export function criarMundo(canvas: HTMLCanvasElement, jetSrc: string, lanchaSrc:
     const { L, t } = c;
     const noite = clamp(1 - L.luz * 1.4);
     const hz = Math.round(H * (W < 140 ? 0.5 : 0.56));     // linha da areia
-    const solX = Math.round(c.sx * W), solY = Math.round(hz - 4 - c.sy * hz * 1.55);
+    const solX = Math.round(c.sx * W), solY = Math.round(hz * (c.sy >= 0 ? 0.4 - c.sy * 0.56 : 0.4 - c.sy * 6));
     const R = Math.max(4, Math.round(H / 34));
+    const RS = Math.max(6, Math.round(H / 20));
 
     // céu
     faixas(0, hz, (u) => (u < 0.55 ? mix(L.topo, L.meio, u / 0.55) : mix(L.meio, L.baixo, (u - 0.55) / 0.45)), 16);
@@ -214,12 +227,31 @@ export function criarMundo(canvas: HTMLCanvasElement, jetSrc: string, lanchaSrc:
       const mx = Math.round(W * 0.82), my = Math.round(hz * 0.22), r = R - 1, k = clamp(c.h < 12 ? (5.7 - c.h) * 1.5 : (c.h - 18.6) * 4);
       for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) px(mx + x, my + y, pk(mix(L.topo, x + y < -1 ? [0.95, 0.95, 1] : [0.75, 0.8, 0.9], k)));
     }
-    // sol com halo pontilhado
-    for (let y = -R * 3; y <= R * 3; y++) for (let x = -R * 3; x <= R * 3; x++) {
-      const yy = solY + y, xx = solX + x; if (yy >= hz || yy < 0 || xx < 0 || xx >= W) continue;
-      const d = Math.sqrt(x * x + y * y);
-      if (d <= R) buf[yy * W + xx] = pk(mix(L.sol, BRANCO, d < R * 0.6 ? 0.55 : 0.2));
-      else if (d < R * 3 && (1 - (d - R) / (R * 2)) * (0.35 + L.borda * 0.5) > bayer(xx, yy) + 0.25) buf[yy * W + xx] = pk(mix(mix(L.meio, L.baixo, yy / hz), L.sol, 0.5));
+    // sol: disco grande com miolo claro, halo pontilhado em dois anéis e raios que pulsam
+    {
+      const halo = RS * 3.4, aceso = clamp(0.55 + L.borda * 0.45 + L.luz * 0.2);
+      const fundo = (yy: number) => mix(L.meio, L.baixo, yy / hz);
+      for (let y = -Math.ceil(halo); y <= halo; y++) for (let x = -Math.ceil(halo); x <= halo; x++) {
+        const yy = solY + y, xx = solX + x; if (yy >= hz || yy < 0 || xx < 0 || xx >= W) continue;
+        const d = Math.sqrt(x * x + y * y);
+        if (d <= RS) {
+          const m = d < RS * 0.45 ? 0.85 : d < RS * 0.75 ? 0.55 : 0.25;
+          buf[yy * W + xx] = pk(mix(mix(L.sol, [1, 0.86, 0.35], 0.35), BRANCO, m));
+        } else if (d < RS * 1.6) {
+          if ((1 - (d - RS) / (RS * 0.6)) * aceso > bayer(xx, yy) * 0.8) buf[yy * W + xx] = pk(mix(fundo(yy), mix(L.sol, BRANCO, 0.4), 0.75));
+        } else if (d < halo) {
+          if ((1 - (d - RS * 1.6) / (halo - RS * 1.6)) * aceso * 0.8 > bayer(xx, yy) + 0.2) buf[yy * W + xx] = pk(mix(fundo(yy), L.sol, 0.5));
+        }
+      }
+      // raios em cruz e diagonais, pulsando
+      const pulso = 0.5 + 0.5 * Math.sin(t * 2.2), corR = pk(mix(L.sol, BRANCO, 0.55));
+      for (let r = 0; r < 8; r++) {
+        const ang = (r / 8) * Math.PI * 2 + t * 0.15, ini = RS * 1.25, fim = RS * (1.9 + (r % 2 ? 0.35 : 0.8) * pulso);
+        for (let d = ini; d < fim; d += 1) {
+          const xx = Math.round(solX + Math.cos(ang) * d), yy = Math.round(solY + Math.sin(ang) * d);
+          if (yy < hz && aceso > 0.4) px(xx, yy, corR);
+        }
+      }
     }
     // nuvens em blocos
     const corN = mix(mix(L.meio, BRANCO, 0.55 * L.nuvem), L.sol, L.borda * 0.35), sombraN = mix(corN, L.topo, 0.35);
@@ -370,80 +402,94 @@ export function criarMundo(canvas: HTMLCanvasElement, jetSrc: string, lanchaSrc:
 
     // ---------- veículos ----------
     ctx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = false;
     // as pessoas são desenhadas no buffer; os sprites (jetski e lancha) por cima com drawImage
     const k = clamp(0.35 + L.luz * 0.75, 0, 1);
     const quente = L.sol, q = L.borda * 0.22;
-    const marY = mar0 + Math.round((H - mar0) * (W < 140 ? 0.55 : 0.6));
+    const marY = mar0 + Math.round((H - mar0) * (W < 140 ? 0.62 : 0.7));
+    // no celular os personagens ganham escala 2 (pixel mais visível); no computador o pixel do mundo já é grande
+    // e só a remadora dobra. A lancha fica sempre em escala 1.
+    const escala = (tipo: Veiculo['tipo']) => (tipo === 'lancha' ? 1 : tipo === 'sup' || W < 140 ? 2 : 1);
+    const cabo = W < 140 ? 18 : 24;   // corda do tow, em pixels lógicos
     let precisaPut = false;
     for (const v of c.veic) {
       if (!v.vis) continue;
       const x = Math.round(c.cx + v.x), y = Math.round(marY + v.y);
+      zoom(x, y, escala(v.tipo));
       if (v.tipo === 'sup') { precisaPut = true; rastro(x - 13, y + 1, -1, 0.2); }
       if (v.tipo === 'jet' || v.tipo === 'tow') {
-        const flip = v.vira < 0;
-        const jx = x - (v.tipo === 'tow' ? -12 * Math.sign(v.vira || 1) : 0);
+        const flip = v.vira < 0, d = flip ? -1 : 1;
+        const jx = v.tipo === 'tow' ? x + Math.round((cabo + 8) / 2) * d : x;
         const bob = Math.round(Math.sin(t * 9) * 0.6 * (0.5 + v.thr));
-        if (jet.complete && jet.naturalWidth) ctx.drawImage(tingido(jet, k, quente, q, flip), jx - (jet.width >> 1), y - jet.height + 4 + bob);
-        const popaX = jx + (flip ? (jet.width >> 1) - 3 : -(jet.width >> 1) + 3);
-        rastro(popaX, y + 2, flip ? 1 : -1, 0.6 + v.thr);
-        jorro(jx + (flip ? -(jet.width >> 1) + 4 : (jet.width >> 1) - 4), y + 1, flip ? -1 : 1, v.thr);
-        if (v.tipo === 'tow') {
-          const d = flip ? -1 : 1;
-          const wx = popaX - d * 26, wy = y + Math.round(Math.sin(t * 2.2) * 1);
-          precisaPut = true;
-          cordas.push([wx + d, wy - 6, popaX, y - 6]);
-          rastro(wx - d * 5, wy + 1, -d, 0.8);
-        }
+        if (jet.complete && jet.naturalWidth) ctx.drawImage(tingido(jet, k, quente, q, flip), zx(jx - (jet.width >> 1)), zy(y - jet.height + 4 + bob), jet.width * zS, jet.height * zS);
+        const popaX = jx - d * ((jet.width >> 1) - 3);
+        rastro(popaX, y + 2, -d, 0.6 + v.thr);
+        jorro(jx + d * ((jet.width >> 1) - 4), y + 1, d, v.thr);
+        if (v.tipo === 'tow') { precisaPut = true; rastro(popaX - d * (cabo + 5), y + 1, -d, 0.8); }
       }
       if (v.tipo === 'lancha' && lancha.complete && lancha.naturalWidth) {
         const lx = x - (lancha.width >> 1), ly = y - lancha.height + 6 + Math.round(Math.sin(t * 1.5) * 0.6);
-        ctx.drawImage(tingido(lancha, k, quente, q, false), lx, ly);
-        lanchaEm = [lx, ly];
+        ctx.drawImage(tingido(lancha, k, quente, q, false), zx(lx), zy(ly), lancha.width * zS, lancha.height * zS);
+        lanchaEm = [lx, ly, x, y];
         rastro(lx + 2, y + 2, -1, 0.5 + v.thr);
         jorro(lx + lancha.width - 4, y, 1, 0.2 + v.thr * 0.5);
       }
     }
+    zoom(0, 0, 1);
     // pessoas da lancha e cordas: segunda passada no buffer, desenhada por cima
-    if (lanchaEm || precisaPut || cordas.length) {
+    if (lanchaEm || precisaPut) {
       const top = ctx.getImageData(0, 0, W, H); const tb = new Uint32Array(top.data.buffer);
       const salvaBuf = buf; buf = tb;
+      const cordaC = pk(mix([0.95, 0.9, 0.6], L.agua, 0.2 + noite * 0.4));
       for (const v of c.veic) {
         if (!v.vis) continue;
         const x = Math.round(c.cx + v.x), y = Math.round(marY + v.y);
+        zoom(x, y, escala(v.tipo));
         if (v.tipo === 'sup') remadora(x, y, t, k, L);
-        if (v.tipo === 'tow') { const flip = v.vira < 0; const d = flip ? -1 : 1; const jx = x + 12 * d; const popaX = jx + (flip ? (jet.width >> 1) - 3 : -(jet.width >> 1) + 3); wakeboarder(popaX - d * 26, y + Math.round(Math.sin(t * 2.2) * 1), t, k, d); }
+        if (v.tipo === 'tow') {
+          const d = v.vira < 0 ? -1 : 1, jx = x + Math.round((cabo + 8) / 2) * d, popaX = jx - d * ((jet.width >> 1) - 3);
+          const wy = y + Math.round(Math.sin(t * 2.2) * 1);
+          // o surfista é desenhado no dobro da escala do jetski, para ficar do tamanho do piloto
+          const ancX = zx(popaX - d * cabo), ancY = zy(wy), e = zS;
+          const pX = zx(popaX), pY = zy(y - 6);
+          zoom(ancX, ancY, e * 2);
+          const m = wakeboarder(ancX, ancY, t, k, d);
+          const mX = zx(m.maoX), mY = zy(m.maoY);
+          zoom(0, 0, 1);
+          for (let o = 0; o < e; o++) linha(mX, mY + o, pX, pY + o, cordaC);
+        }
       }
-      const cordaC = pk(mix([0.95, 0.9, 0.6], L.agua, 0.2 + noite * 0.4));
-      for (const [a, b, c2, d] of cordas) linha(a, b, c2, d, cordaC);
       if (lanchaEm) {
-        const [lx, ly] = lanchaEm;
+        const [lx, ly, ax, ay] = lanchaEm;
+        zoom(ax, ay, 1);
         const sx = lancha.width / 134;
         const fly = [35.9, 42.2, 49.5, 54.6, 59, 63.8], proa = [98.2, 103.4, 108.1, 112.9];
         fly.forEach((p, i) => dancarino(lx + Math.round(p * sx), ly + 14, i, t, k));
         proa.forEach((p, i) => dancarino(lx + Math.round(p * sx), ly + 23, i + 6, t, k));
       }
+      zoom(0, 0, 1);
       // gotas de espuma
       const gC = pk(mix(BRANCO, L.agua, 0.15 + noite * 0.45)), gR = pk(mix(BRANCO, L.agua, 0.45 + noite * 0.3));
       for (let i = gotas.length - 1; i >= 0; i--) {
         const g = gotas[i];
         g.vida++; if (g.vida > g.max) { gotas.splice(i, 1); continue; }
         g.x += g.vx; g.y += g.vy; if (g.tipo === 0) g.vy += 0.12;
-        px(g.x, g.y, g.tipo === 1 && g.vida > g.max * 0.5 ? gR : gC);
-        if (g.tipo === 1 && g.vida < g.max * 0.6) px(g.x + 1, g.y, gR);
+        const cor = g.tipo === 1 && g.vida > g.max * 0.5 ? gR : gC;
+        for (let j = 0; j < g.s; j++) for (let i = 0; i < g.s; i++) px1(g.x + i, g.y + j, cor);
+        if (g.tipo === 1 && g.vida < g.max * 0.6) for (let j = 0; j < g.s; j++) for (let i = 0; i < g.s; i++) px1(g.x + g.s + i, g.y + j, gR);
       }
       if (gotas.length > 600) gotas.splice(0, gotas.length - 600);
       buf = salvaBuf;
       ctx.putImageData(top, 0, 0);
     }
-    cordas.length = 0; lanchaEm = null;
+    lanchaEm = null;
   };
-  let lanchaEm: [number, number] | null = null;
-  const cordas: [number, number, number, number][] = [];
+  let lanchaEm: [number, number, number, number] | null = null;
   const rastro = (x: number, y: number, dir: number, forca: number) => {
-    if (Math.random() < 0.5 * forca) gotas.push({ x: x + Math.random() * 2, y: y + Math.round(Math.random()), vx: dir * (0.2 + Math.random() * 0.5) - 0.6, vy: 0, vida: 0, max: 30 + Math.random() * 40, tipo: 1 });
+    if (Math.random() < 0.5 * forca) gota({ x: x + Math.random() * 2, y: y + Math.round(Math.random()), vx: dir * (0.2 + Math.random() * 0.5) - 0.6, vy: 0, vida: 0, max: 30 + Math.random() * 40, tipo: 1 });
   };
   const jorro = (x: number, y: number, dir: number, thr: number) => {
-    for (let n = 0; n < Math.round(1 + thr * 3); n++) gotas.push({ x, y, vx: dir * (0.2 + Math.random() * 0.6) - 0.5, vy: -(0.4 + Math.random() * (0.8 + thr * 1.4)), vida: 0, max: 10 + Math.random() * 12, tipo: 0 });
+    for (let n = 0; n < Math.round(1 + thr * 3); n++) gota({ x, y, vx: dir * (0.2 + Math.random() * 0.6) - 0.5, vy: -(0.4 + Math.random() * (0.8 + thr * 1.4)), vida: 0, max: 10 + Math.random() * 12, tipo: 0 });
   };
 
   medir();

@@ -1,7 +1,7 @@
 ---
 // Home: um dia no mar do Rio como um jogo de pixel art. Cada passeio é uma fase do sol:
 // 1 Stand Up Paddle (madrugada e nascer do sol) · 2 Jetski (manhã) · 3 Tow-in e Wake Board (dia) · 4 Lancha (pôr do sol).
-// O mundo é desenhado pixel a pixel em src/scripts/pixelmundo.ts; as fotos reais ficam nas páginas de cada serviço.
+// O mundo é desenhado pixel a pixel em src/scripts/pixelmundo.ts; as fotos reais aparecem em qualidade normal nos cartões e nas páginas.
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import IconeWhats from '../components/IconeWhats.astro';
@@ -27,12 +27,14 @@ import { url } from '../lib/caminho';
       {servicos.map((s) => (
         <article class="fase" data-fase={s.fase} aria-labelledby={`fase-t-${s.fase}`}>
           <p class="fase__rotulo">Fase {s.fase} · {s.periodo}</p>
+          <div class="fase__foto"><Image src={s.foto} alt={s.fotoAlt} widths={[360, 720]} sizes="(max-width: 760px) 40vw, 26rem" style={`object-position:${s.foco ?? '50% 50%'}`} /></div>
           <h2 class="fase__nome" id={`fase-t-${s.fase}`}>{s.nomeCurto}</h2>
           <p class="fase__missao"><span class="sr-only">{s.missao}</span><span aria-hidden="true" data-digitar>{s.missao}</span></p>
           <ul class="fase__chips">
             {[...(s.capacidades ?? s.duracoes), ...(s.local.length ? [s.local.join(' · ')] : [])].map((c) => <li>{c}</li>)}
           </ul>
           <p class="fase__preco">{s.aPartir ? <>A partir de <b>{s.aPartir}</b></> : <>Valores <b>sob consulta</b></>}</p>
+          {s.promo && <p class="fase__promo">{s.promo}</p>}
           <div class="fase__acoes">
             <a class="botao" href={url(`/servicos/${s.slug}`)}>Ver a fase</a>
             <a class="botao botao--linha" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats />Reservar</a>
@@ -63,10 +65,11 @@ import { url } from '../lib/caminho';
     <div class="selecao__grade">
       {servicos.map((s) => (
         <a class="carta" href={url(`/servicos/${s.slug}`)}>
-          <div class="carta__img"><Image src={s.foto} alt={s.fotoAlt} widths={[160]} sizes="160px" style={`object-position:${s.foco ?? '50% 50%'}`} /></div>
+          <div class="carta__img"><Image src={s.foto} alt={s.fotoAlt} widths={[480, 800]} sizes="(min-width: 1000px) 25vw, (min-width: 600px) 50vw, 92vw" style={`object-position:${s.foco ?? '50% 50%'}`} /></div>
           <div class="carta__texto">
             <span class="carta__fase">Fase {s.fase} · {s.periodo}</span>
             {s.aPartir && <span class="carta__preco">A partir de {s.aPartir}</span>}
+            {s.promo && <span class="carta__promo">{s.promo}</span>}
             <h3>{s.nomeCurto}</h3>
             <p>{s.resumo}</p>
             <span class="carta__ir">▶ Jogar esta fase</span>
