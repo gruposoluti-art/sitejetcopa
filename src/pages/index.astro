@@ -4,12 +4,13 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Panorama from '../components/mundo/Panorama.astro';
-import Sup from '../components/mundo/Sup.astro';
-import Lancha from '../components/cenas/Lancha.astro';
 import IconeWhats from '../components/IconeWhats.astro';
-import jetA from '../assets/cenas/jetski-a.png';
-import jetCasal from '../assets/cenas/jetski-casal.png';
-import { servicos, contato, fotos } from '../data/jetcopa';
+// figuras realistas geradas para o jogo (fundo removido); as fotos reais ficam nas páginas de cada serviço
+import supImg from '../assets/cenas/real-sup.png';
+import jetImg from '../assets/cenas/real-jet.png';
+import wakeImg from '../assets/cenas/real-wake.png';
+import lanchaImg from '../assets/cenas/real-lancha.png';
+import { servicos, contato } from '../data/jetcopa';
 import { url } from '../lib/caminho';
 
 const preco = (s: (typeof servicos)[number]) => s.valores.find((v) => v.preco)?.preco;
@@ -20,21 +21,18 @@ const preco = (s: (typeof servicos)[number]) => s.valores.find((v) => v.preco)?.
       <canvas class="mundo__gl" aria-hidden="true"></canvas>
       <Panorama />
       <div class="mundo__veiculos" aria-hidden="true">
-        <div class="veiculo veiculo--sup" data-v="sup"><Sup /></div>
-        <div class="veiculo veiculo--jet" data-v="jet"><Image src={jetA} alt="" widths={[500]} loading="eager" /></div>
-        <div class="veiculo veiculo--foto" data-v="casal"><Image src={jetCasal} alt="" widths={[700, 1100]} sizes="(min-width: 760px) 44vw, 90vw" loading="eager" /></div>
-        <div class="veiculo veiculo--lancha" data-v="lancha"><Lancha /></div>
+        <div class="veiculo veiculo--sup" data-v="sup"><Image class="veiculo__img" src={supImg} alt="" widths={[420, 800]} sizes="(min-width: 760px) 22vw, 50vw" loading="eager" /></div>
+        <div class="veiculo veiculo--jet" data-v="jet"><Image class="veiculo__img" src={jetImg} alt="" widths={[600, 1000]} sizes="(min-width: 760px) 34vw, 80vw" loading="eager" /></div>
+        <div class="veiculo veiculo--tow" data-v="tow">
+          <div class="reboque veiculo__img">
+            <svg class="reboque__corda" viewBox="0 0 1000 278" preserveAspectRatio="none"><path d="M388 72 Q500 112 606 140" /></svg>
+            <Image class="reboque__wake" src={wakeImg} alt="" widths={[500, 900]} sizes="(min-width: 760px) 22vw, 40vw" />
+            <Image class="reboque__jet" src={jetImg} alt="" widths={[600, 1000]} sizes="(min-width: 760px) 24vw, 44vw" />
+          </div>
+        </div>
+        <div class="veiculo veiculo--lancha" data-v="lancha"><Image class="veiculo__img" src={lanchaImg} alt="" widths={[900, 1600]} sizes="(min-width: 760px) 55vw, 100vw" /></div>
       </div>
       <canvas class="mundo__spray" aria-hidden="true"></canvas>
-
-      <!-- câmera do drone na fase 3 -->
-      <div class="drone" data-drone aria-hidden="true">
-        <div class="drone__tela">
-          <Image src={fotos.droneCurva} alt="" widths={[640, 1000]} sizes="(min-width: 900px) 40vw, 86vw" />
-          <span class="drone__rec">REC</span>
-          <span class="drone__alt">Câmera do drone</span>
-        </div>
-      </div>
 
       <!-- tela de título -->
       <div class="titulo" data-titulo>

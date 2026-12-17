@@ -23,24 +23,23 @@
 .panorama svg { width: 100%; height: 100%; display: block; }
 
 .mundo__veiculos { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
-.veiculo { position: absolute; left: 62%; will-change: transform; visibility: hidden; }
-.veiculo img { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 14px rgb(0 0 0 / .35)); }
-.veiculo--sup { --w: min(20vw, 260px); width: var(--w); margin-left: calc(var(--w) / -2); bottom: 20vh; }
-.veiculo--jet { --w: min(36vw, 520px); width: var(--w); margin-left: calc(var(--w) / -2); bottom: 6vh; }
-.veiculo--jet img { transform: scaleX(-1); }
-.veiculo--foto { --w: min(44vw, 640px); width: var(--w); margin-left: calc(var(--w) / -2); bottom: 3vh; }
-.veiculo--lancha { --w: min(58vw, 860px); width: var(--w); margin-left: calc(var(--w) / -2); bottom: 1vh; }
-.sup { width: 100%; height: auto; display: block; overflow: visible; }
-.sup__remo { transform-origin: 210px 136px; animation: remada 2.4s ease-in-out infinite; }
-@keyframes remada { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(10deg); } }
-
-/* lancha + galera real no flybridge */
-.lancha { position: relative; }
-.lancha__galera { position: absolute; left: 38%; bottom: 71%; width: 37%; animation: danca .46s ease-in-out infinite alternate; transform-origin: 50% 100%; }
-.lancha__galera img { width: 100%; height: auto; display: block; filter: brightness(.82) sepia(.25) saturate(1.1) hue-rotate(-6deg);
-  -webkit-mask: linear-gradient(90deg, transparent, #000 4%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 4%, #000 94%, transparent); }
-.lancha__casco { position: relative; width: 100%; height: auto; display: block; }
-@keyframes danca { 0% { transform: translateY(0) rotate(-.8deg); } 100% { transform: translateY(-2.2%) rotate(.8deg); } }
+/* Os veículos ficam na área livre à direita do cartão da fase (--cr = borda direita do cartão)
+   e nunca passam da altura livre abaixo do HUD (--topo), para o cartão não cobrir a figura. */
+.mundo { --cr: calc(clamp(1rem, 5vw, 5rem) + min(27rem, 100vw - 2rem) + 1rem); --topo: 170px; }
+.veiculo { --b: 4vh; position: absolute; bottom: var(--b); left: calc((var(--cr) + 100vw) / 2); visibility: hidden; will-change: transform;
+  width: min(var(--w), 100vw - var(--cr) - 2rem, (100svh - var(--topo) - var(--b)) * var(--ar)); transform-origin: 50% 90%; }
+.veiculo > * { margin-left: -50%; }
+.veiculo__img { display: block; width: 100%; height: auto;
+  filter: brightness(calc(0.38 + 0.62 * var(--luzv, 1))) saturate(calc(0.6 + 0.4 * var(--luzv, 1))) drop-shadow(0 14px 12px rgb(0 0 0 / .3)); }
+.veiculo--sup { --w: 26vw; --ar: 1.623; --b: 16vh; }
+.veiculo--jet { --w: 40vw; --ar: 1.563; --b: 4vh; }
+.veiculo--tow { --w: 62vw; --ar: 3.6; --b: 5vh; }
+.veiculo--lancha { --w: 64vw; --ar: 2.961; --b: 2vh; }
+.reboque { position: relative; aspect-ratio: 3.6; }
+.reboque__wake { position: absolute; left: 0; bottom: 3%; width: 39%; height: auto; }
+.reboque__jet { position: absolute; right: 0; bottom: 0; width: 43.5%; height: auto; }
+.reboque__corda { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.reboque__corda path { fill: none; stroke: #d8c48a; stroke-width: 2; vector-effect: non-scaling-stroke; }
 
 /* tela de título */
 .titulo { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6rem 1.25rem 20vh; }
@@ -59,19 +58,6 @@
 .fase__preco { margin: .9rem 1.2rem 0; font-size: .95rem; }
 .fase__preco b { color: var(--color-vermelho); }
 .fase__acoes { display: flex; flex-wrap: wrap; gap: .6rem; padding: 1rem 1.2rem 1.2rem; }
-
-/* câmera do drone (fase 3) */
-.drone { position: absolute; z-index: 12; right: clamp(1rem, 6vw, 6rem); top: 20vh; width: min(40vw, 580px); visibility: hidden; opacity: 0; }
-.drone__tela { position: relative; border: 4px solid #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 20px 40px rgb(0 0 0 / .35); aspect-ratio: 16 / 9; }
-.drone__tela img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.drone__tela::after { content: ""; position: absolute; inset: 10px; border: 2px solid rgb(255 255 255 / .7); border-radius: 4px;
-  -webkit-mask: linear-gradient(#000 0 0) top left / 28px 28px no-repeat, linear-gradient(#000 0 0) top right / 28px 28px no-repeat, linear-gradient(#000 0 0) bottom left / 28px 28px no-repeat, linear-gradient(#000 0 0) bottom right / 28px 28px no-repeat;
-  mask: linear-gradient(#000 0 0) top left / 28px 28px no-repeat, linear-gradient(#000 0 0) top right / 28px 28px no-repeat, linear-gradient(#000 0 0) bottom left / 28px 28px no-repeat, linear-gradient(#000 0 0) bottom right / 28px 28px no-repeat; }
-.drone__rec, .drone__alt { position: absolute; top: 18px; font-weight: 800; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .6); }
-.drone__rec { left: 20px; display: flex; align-items: center; gap: .4em; }
-.drone__rec::before { content: ""; width: .7em; height: .7em; border-radius: 50%; background: var(--color-vermelho); animation: pisca 1s steps(2) infinite; }
-.drone__alt { right: 20px; }
-@keyframes pisca { 50% { opacity: 0; } }
 
 /* HUD */
 .hud { position: absolute; z-index: 30; top: 76px; right: clamp(1rem, 3vw, 2.5rem); width: min(30rem, calc(100vw - 2rem)); display: flex; align-items: center; gap: 1rem;
@@ -98,15 +84,20 @@
   .fase__missao { font-size: .92rem; }
   .fase__acoes { padding-top: .8rem; }
   .fase__acoes .botao { flex: 1; padding-inline: .8em; }
-  .veiculo { left: 50%; }
-  .veiculo--sup { --w: 40vw; bottom: 18vh; }
-  .veiculo--jet { --w: 80vw; bottom: 4vh; }
-  .veiculo--foto { --w: 92vw; bottom: 3vh; }
-  .veiculo--lancha { --w: 110vw; bottom: 2vh; }
-  .drone { left: .75rem; right: .75rem; top: auto; bottom: 6vh; width: auto; }
+  .mundo { --cr: 0px; --topo: 330px; }
+  .veiculo--sup { --w: 56vw; --b: 12vh; }
+  .veiculo--jet { --w: 84vw; --b: 3vh; }
+  .veiculo--tow { --w: 86vw; --b: 4vh; }
+  .veiculo--lancha { --w: 90vw; --b: 2vh; }
+  /* cartão compacto no celular: só o essencial, para sobrar mar para a figura */
+  .fase { top: 122px; }
+  .fase__missao, .fase__chips { display: none; }
+  .fase__nome { font-size: 1.5rem; padding: .6rem 1rem 0; }
+  .fase__rotulo { padding: .45rem 1rem; font-size: .7rem; }
+  .fase__preco { margin: .3rem 1rem 0; font-size: .85rem; }
+  .fase__acoes { padding: .6rem 1rem .8rem; }
 }
-@media (max-width: 760px) and (max-height: 760px) { .fase__chips { display: none; } }
-@media (prefers-reduced-motion: reduce) { .sup__remo, .lancha__galera, .drone__rec::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .veiculo { will-change: auto; } }
 
 /* ---------- escolha sua fase ---------- */
 .selecao { background: #fff; padding: clamp(4rem, 9vw, 7rem) 1.25rem; }

@@ -61,10 +61,12 @@ const FASES: [number, number][] = [[0.08, 0.3], [0.31, 0.535], [0.55, 0.755], [0
 
 // pontos de espuma em frações da caixa do veículo, na orientação da imagem original
 type Em = { popa: [number, number]; casco: [number, number][]; proa: [number, number] };
-const JET: Em = { popa: [0.8, 0.8], casco: [[0.18, 0.84], [0.32, 0.9], [0.46, 0.92], [0.6, 0.9], [0.72, 0.86]], proa: [0.08, 0.78] };
-const CASAL: Em = { popa: [0.96, 0.8], casco: [[0.1, 0.93], [0.28, 0.98], [0.48, 0.99], [0.68, 0.96], [0.86, 0.9]], proa: [0.03, 0.82] };
-const LANCHA: Em = { popa: [0.04, 0.8], casco: [[0.12, 0.9], [0.3, 0.91], [0.5, 0.91], [0.66, 0.9], [0.8, 0.84], [0.9, 0.72]], proa: [0.95, 0.58] };
-const SUP: Em = { popa: [0.12, 0.88], casco: [[0.2, 0.89], [0.5, 0.9], [0.8, 0.86]], proa: [0.92, 0.84] };
+// figuras geradas, todas viradas para a direita (proa à direita, popa à esquerda)
+const SUP: Em = { popa: [0.03, 0.93], casco: [[0.15, 0.97], [0.4, 0.98], [0.65, 0.97], [0.85, 0.95]], proa: [0.97, 0.92] };
+const JET: Em = { popa: [0.04, 0.8], casco: [[0.12, 0.86], [0.3, 0.92], [0.5, 0.95], [0.7, 0.92], [0.85, 0.86]], proa: [0.95, 0.78] };
+// reboque: prancha do wake à esquerda (0–39%), jetski puxando à direita (56–100%)
+const TOW: Em = { popa: [0.6, 0.85], casco: [[0.06, 0.97], [0.2, 0.98], [0.33, 0.96], [0.62, 0.9], [0.75, 0.94], [0.9, 0.9]], proa: [0.97, 0.8] };
+const LANCHA: Em = { popa: [0.02, 0.92], casco: [[0.1, 0.97], [0.3, 0.98], [0.5, 0.98], [0.7, 0.96], [0.85, 0.92]], proa: [0.96, 0.84] };
 
 const raiz = document.querySelector<HTMLElement>('[data-jornada]');
 if (raiz) {
@@ -73,7 +75,6 @@ if (raiz) {
   const pano = raiz.querySelector<HTMLElement>('.panorama')!;
   const titulo = raiz.querySelector<HTMLElement>('[data-titulo]')!;
   const cartoes = [...raiz.querySelectorAll<HTMLElement>('[data-fase]')];
-  const drone = raiz.querySelector<HTMLElement>('[data-drone]')!;
   const hud = raiz.querySelector<HTMLElement>('[data-hud]')!;
   const hHora = hud.querySelector<HTMLElement>('[data-hora]')!;
   const hPer = hud.querySelector<HTMLElement>('[data-periodo]')!;
@@ -81,30 +82,27 @@ if (raiz) {
   const marcas = [...hud.querySelectorAll<HTMLElement>('[data-marca]')];
   const V = (k: string) => raiz.querySelector<HTMLElement>(`[data-v="${k}"]`)!;
   const veic = [
-    { el: V('sup'), alvo: V('sup').querySelector('svg')!, em: SUP, espelho: false, dir: 1, esc: 0.6, lancha: false },
-    { el: V('jet'), alvo: V('jet').querySelector('img')!, em: JET, espelho: true, dir: 1, esc: 1, lancha: false },
-    { el: V('casal'), alvo: V('casal').querySelector('img')!, em: CASAL, espelho: false, dir: -1, esc: 1.15, lancha: false },
-    { el: V('lancha'), alvo: V('lancha').querySelector('svg')!, em: LANCHA, espelho: false, dir: 1, esc: 1.5, lancha: true },
+    { el: V('sup'), alvo: V('sup').querySelector<HTMLElement>('.veiculo__img')!, em: SUP, esc: 0.6, lancha: false },
+    { el: V('jet'), alvo: V('jet').querySelector<HTMLElement>('.veiculo__img')!, em: JET, esc: 1, lancha: false },
+    { el: V('tow'), alvo: V('tow').querySelector<HTMLElement>('.veiculo__img')!, em: TOW, esc: 1, lancha: false },
+    { el: V('lancha'), alvo: V('lancha').querySelector<HTMLElement>('.veiculo__img')!, em: LANCHA, esc: 1.5, lancha: true },
   ];
+  const espelho = false, dirV = 1;
 
   // x em vw e "acelerador automático" de cada veículo ao longo da rolagem
+  const passa = (p: number, a: number, b: number, c: number, d: number) => {
+    if (p < a || p > d) return { x: 0, auto: 0, vis: false };
+    if (p < b) return { x: lerp(-125, -4, easeOut(seg(p, a, b))), auto: 1, vis: true };
+    if (p < c) return { x: lerp(-2, 2, seg(p, b, c)), auto: 0.4, vis: true };
+    return { x: lerp(4, 135, easeIn(seg(p, c, d))), auto: 1, vis: true };
+  };
   const pose = (i: number, p: number): { x: number; auto: number; vis: boolean } => {
     if (i === 0) { // SUP: deriva devagar durante a madrugada e sai quando o dia clareia
       if (p < 0.04 || p > 0.33) return { x: 0, auto: 0, vis: false };
       return { x: lerp(-30, 4, seg(p, 0.04, 0.27)) + easeIn(seg(p, 0.27, 0.33)) * 90, auto: 0.15, vis: true };
     }
-    if (i === 1) { // jetski da arte: cruza da esquerda para a direita
-      if (p < 0.3 || p > 0.46) return { x: 0, auto: 0, vis: false };
-      if (p < 0.35) return { x: lerp(-120, -6, easeOut(seg(p, 0.3, 0.35))), auto: 1, vis: true };
-      if (p < 0.4) return { x: lerp(-6, 2, seg(p, 0.35, 0.4)), auto: 0.35, vis: true };
-      return { x: lerp(2, 130, easeIn(seg(p, 0.4, 0.45))), auto: 1, vis: true };
-    }
-    if (i === 2) { // jetski real do casal: vem da direita e sai pela esquerda
-      if (p < 0.41 || p > 0.56) return { x: 0, auto: 0, vis: false };
-      if (p < 0.46) return { x: lerp(125, 6, easeOut(seg(p, 0.41, 0.46))), auto: 1, vis: true };
-      if (p < 0.5) return { x: lerp(6, -2, seg(p, 0.46, 0.5)), auto: 0.35, vis: true };
-      return { x: lerp(-2, -130, easeIn(seg(p, 0.5, 0.55))), auto: 1, vis: true };
-    }
+    if (i === 1) return passa(p, 0.3, 0.36, 0.5, 0.56); // jetski pela manhã
+    if (i === 2) return passa(p, 0.545, 0.6, 0.71, 0.77); // tow-in e wake ao meio-dia
     if (p < 0.75) return { x: 0, auto: 0, vis: false }; // lancha ao pôr do sol
     return { x: lerp(-130, 0, easeOut(seg(p, 0.75, 0.84))) + seg(p, 0.84, 1) * 5, auto: p < 0.84 ? 0.8 : 0.25, vis: true };
   };
@@ -177,6 +175,7 @@ if (raiz) {
     ms.setProperty('--pn-luzes', L.janelas.toFixed(2));
     ms.setProperty('--pn-borda', `rgb(${L.sol.map((v) => Math.round(v * 255)).join(' ')} / ${(L.borda * 0.7).toFixed(2)})`);
     ms.setProperty('--claro', (L.nuvem * L.luz).toFixed(2));
+    ms.setProperty('--luzv', clamp(L.luz).toFixed(3));
     const sobra = pano.scrollWidth - mundo.clientWidth;
     pano.style.transform = `translate3d(${-p * Math.max(0, sobra)}px,0,0)`;
 
@@ -195,10 +194,6 @@ if (raiz) {
       c.style.visibility = o > 0.01 ? 'visible' : 'hidden';
       c.style.transform = `translate3d(${(1 - ent) * -40}px, 0, 0)`;
     });
-    const d = Math.min(easeOut(seg(p, 0.56, 0.6)), 1 - seg(p, 0.72, 0.75));
-    drone.style.opacity = d.toFixed(3);
-    drone.style.visibility = d > 0.01 ? 'visible' : 'hidden';
-    drone.style.transform = `translateY(${(1 - d) * 30}px) rotate(${lerp(-3, 2, seg(p, 0.55, 0.75))}deg)`;
 
     // HUD
     hHora.textContent = relogio(h);
@@ -216,7 +211,7 @@ if (raiz) {
       if (!vis) return;
       autoMax = Math.max(autoMax, auto);
       const bal = Math.sin(t * (v.lancha ? 1.5 : 2.5) + i) * (v.lancha ? 4 : i === 0 ? 3 : 6) * (1 - thr * 0.5);
-      const inc = i === 0 ? Math.sin(t * 1.3) * 1.2 : (v.lancha ? -0.8 - thr * 2 : -2 - thr * 7) * v.dir;
+      const inc = i === 0 ? Math.sin(t * 1.3) * 1.2 : (v.lancha ? -0.8 - thr * 2 : -2 - thr * 7) * dirV;
       v.el.style.transform = `translate3d(${x}vw, ${bal - (i === 0 ? 0 : thr * 8)}px, 0) rotate(${inc}deg)`;
     });
     thr = lerp(thr, clamp(Math.max(vel / 2.2, autoMax * 0.85)), 0.12);
@@ -231,8 +226,8 @@ if (raiz) {
       if (v.el.style.visibility === 'hidden') return;
       const r = v.alvo.getBoundingClientRect();
       if (r.right < base.left - 50 || r.left > base.right + 50) return;
-      const pt = ([fx, fy]: [number, number]) => ({ x: r.left - base.left + (v.espelho ? 1 - fx : fx) * r.width, y: r.top - base.top + fy * r.height });
-      const atras = -v.dir, e = v.esc * tam, calmo = i === 0;
+      const pt = ([fx, fy]: [number, number]) => ({ x: r.left - base.left + (espelho ? 1 - fx : fx) * r.width, y: r.top - base.top + fy * r.height });
+      const atras = -dirV, e = v.esc * tam, calmo = i === 0;
       const nCasco = Math.round((calmo ? 1 : 5 + thr * 9) * f);
       for (let k = 0; k < nCasco; k++) {
         const a = v.em.casco[Math.floor(Math.random() * v.em.casco.length)];
