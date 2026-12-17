@@ -36,3 +36,9 @@ turquesa `#0E5E5C` (só água/jets, até ~10%).
 - **Cores da interface: vermelho `#BF0102` e branco.** Apoio: vermelho-escuro `#7D0001` e tinta `#1D0807` para texto. Laranja, amarelo e rosa saem da interface.
 - O céu e o mar da home mudam com a hora (noite → nascer → dia → pôr do sol); essas cores são do cenário, não da marca.
 - Linguagem de jogo (fase, missão, HUD, "Iniciar o dia") é própria da JETCOPA. Nada de logos, nomes, fontes ou frases de jogos de terceiros.
+
+## Dez/2026: estilo pixel art (jogo antigo)
+- O mundo da home é desenhado em pixel art por código (`src/scripts/pixelmundo.ts`): tela pequena ampliada sem suavização, paleta em degraus, céu e mar em faixas com pontilhado. Tudo original: orla do Rio, calçadão de ondas, quiosques, coqueiros, morros (Pão de Açúcar, Dois Irmãos, Pedra da Gávea, Corcovado).
+- Fontes: Press Start 2P (títulos e botões) e VT323 (texto), ambas de licença livre. Interface vermelha e branca, bordas em degrau de 4px, botões de arcade, caixas de diálogo com texto digitado.
+- Sprites do jetski e da lancha: imagens geradas convertidas em pixel (`src/assets/pixel/`). Pessoas, remadora e wakeboarder são desenhados em pixel, quadro a quadro.
+- Referência de estilo: animações de pixel art de rua à noite. Não copiar cenas, lojas ou personagens de obras de terceiros.

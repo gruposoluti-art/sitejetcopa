@@ -6,7 +6,7 @@ Projeto independente (não compartilha código nem histórico com `sitequerorio`
 ## Stack
 - [Astro](https://astro.build) — site estático, rápido e com bom SEO
 - [Tailwind CSS v4](https://tailwindcss.com) — estilos (tokens da marca em `src/styles/global.css`)
-- Fontes da marca auto-hospedadas via Fontsource: Archivo Black, Knewave, Montserrat
+- Fontes auto-hospedadas via Fontsource: Press Start 2P e VT323
 - Rolagem: motor [scroll-craft](https://github.com/nateherkai/scroll-craft) (skill em `.claude/skills/scroll-craft`, motor copiado sem alterações em `public/scrollcraft/` e `src/scrollcraft/`). Brief da build em `scrollcraft/builds/jetcopa/BRIEF.md`.
 - `@astrojs/sitemap` — sitemap automático
 
@@ -19,15 +19,16 @@ Projeto independente (não compartilha código nem histórico com `sitequerorio`
 | `npm run preview` | Visualiza o build localmente                 |
 
 ## Estrutura
-O site é um dia no mar do Rio jogado como um jogo: rolar a home faz o sol andar e cada passeio é uma fase.
+O site é um dia no mar do Rio jogado como um jogo de pixel art antigo: rolar a home faz o sol andar e cada passeio é uma fase.
 Fase 1 Stand Up Paddle (madrugada, o sol nasce) · Fase 2 Jetski (manhã) · Fase 3 Tow-in e Wake Board (dia) · Fase 4 Lancha privada (pôr do sol).
 ```
 src/
   assets/       logos/, artes/, fotos/ (reais), cenas/ (jetskis e galera sem fundo)
-  components/   mundo/ (Panorama: orla de Urca à Barra em SVG; Sup: remador), cenas/Lancha, Header, Footer
+  assets/pixel/ sprites em pixel do jetski e da lancha
+  components/   Header, Footer, IconeWhats
   data/         jetcopa.ts: as 4 fases, como funciona, valores, por que fazer, contato, CNPJ (edite aqui)
   pages/        index.astro (a jornada) e servicos/[slug].astro (uma página por fase)
-  scripts/      jornada.ts (rolagem → hora do dia, luz, veículos, espuma, HUD), marGL.ts (céu e mar em WebGL), montar.ts
+  scripts/      jornada.ts (rolagem → hora do dia, luz, HUD, cartões), pixelmundo.ts (o mundo em pixel art), montar.ts
   styles/       global.css (tokens vermelho e branco, botões) e site.css (páginas)
 ```
 Valores: deixe `preco` vazio em `jetcopa.ts` e o site mostra "Sob consulta".

@@ -1,45 +1,61 @@
 @import "tailwindcss";
-@import "@fontsource/archivo-black/400.css";
-@import "@fontsource-variable/montserrat/wght.css";
+@import "@fontsource/press-start-2p/400.css";
+@import "@fontsource/vt323/400.css";
 
-/* JETCOPA · paleta vermelho e branco (dez/2026). O céu do jogo tem as cores reais de cada hora. */
+/* JETCOPA · jogo de pixel art (dez/2026). Interface vermelha e branca; o mundo tem as cores de cada hora. */
 @theme {
-  --color-vermelho: #bf0102;
-  --color-vermelho-escuro: #7d0001;
-  --color-vermelho-noite: #3a0000;
+  --color-vermelho: #c00010;
+  --color-vermelho-escuro: #78000a;
+  --color-vermelho-noite: #2a0006;
   --color-branco: #ffffff;
-  --color-gelo: #fff4f3;
-  --color-tinta: #1d0807;
-  --font-titulo: "Archivo Black", Impact, sans-serif;
-  --font-sans: "Montserrat Variable", "Montserrat", system-ui, sans-serif;
+  --color-gelo: #fff1ee;
+  --color-tinta: #1a0a10;
+  --font-titulo: "Press Start 2P", monospace;
+  --font-sans: "VT323", monospace;
 }
 
 :root {
-  --sc-canvas: #ffffff; --sc-surface: #fff4f3;
-  --sc-ink: #1d0807; --sc-ink-soft: #6b3a36;
-  --sc-accent: #bf0102; --sc-accent-ink: #ffffff;
-  --sc-font-display: "Archivo Black", Impact, sans-serif;
-  --sc-font-text: "Montserrat Variable", "Montserrat", system-ui, sans-serif;
+  --sc-canvas: #ffffff; --sc-surface: #fff1ee;
+  --sc-ink: #1a0a10; --sc-ink-soft: #5a2a30;
+  --sc-accent: #c00010; --sc-accent-ink: #ffffff;
+  --sc-font-display: "Press Start 2P", monospace;
+  --sc-font-text: "VT323", monospace;
+  --px: 4px; /* tamanho do "pixel" das bordas */
 }
 
 @layer base {
   html { scroll-padding-top: 5rem; scroll-behavior: smooth; }
-  body { margin: 0; background: #fff; color: var(--color-tinta); font-family: var(--font-sans); font-weight: 500; overflow-x: clip; }
-  :focus-visible { outline: 3px solid var(--color-vermelho); outline-offset: 3px; }
-  h1, h2, h3 { font-family: var(--font-titulo); font-weight: 400; letter-spacing: -.01em; line-height: 1.02; margin: 0; }
+  body { margin: 0; background: #fff; color: var(--color-tinta); font-family: var(--font-sans); font-size: 1.35rem; line-height: 1.2; overflow-x: clip; -webkit-font-smoothing: none; }
+  :focus-visible { outline: 4px dashed var(--color-vermelho); outline-offset: 4px; }
+  h1, h2, h3 { font-family: var(--font-titulo); font-weight: 400; line-height: 1.35; margin: 0; letter-spacing: 0; }
   img { max-width: 100%; }
+  ::selection { background: var(--color-vermelho); color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-/* botões: um rótulo só para reservar em todo o site */
-.botao { display: inline-flex; align-items: center; justify-content: center; gap: .55em; min-height: 44px;
-  background: var(--color-vermelho); color: #fff; border: 2px solid var(--color-vermelho); border-radius: 6px;
-  padding: .7em 1.3em; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; font-size: .9rem; text-decoration: none;
-  box-shadow: 0 4px 0 var(--color-vermelho-escuro); transition: transform .15s ease, background-color .15s ease, color .15s ease; }
-.botao:hover { transform: translateY(-2px); }
-.botao:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--color-vermelho-escuro); }
-.botao svg { width: 1.2em; height: 1.2em; }
-.botao--branco { background: #fff; color: var(--color-vermelho); border-color: #fff; box-shadow: 0 4px 0 rgb(0 0 0 / .25); }
-.botao--linha { background: transparent; color: var(--color-vermelho); box-shadow: none; }
-.botao--grande { font-size: 1.05rem; padding: .9em 1.7em; }
-.botao--mini { min-height: 40px; padding: .5em 1em; font-size: .78rem; background: #fff; color: var(--color-vermelho); border-color: #fff; box-shadow: none; }
+/* borda em degraus de pixel (cantos recortados) */
+.pixel-borda { --bc: var(--color-tinta);
+  box-shadow: calc(var(--px) * -1) 0 0 0 var(--bc), var(--px) 0 0 0 var(--bc), 0 calc(var(--px) * -1) 0 0 var(--bc), 0 var(--px) 0 0 var(--bc); }
+
+/* botões de arcade */
+.botao { --bc: var(--color-tinta); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .7em; min-height: 44px;
+  background: var(--color-vermelho); color: #fff; border: 0; border-radius: 0; padding: .9em 1.3em; margin: var(--px);
+  font-family: var(--font-titulo); font-size: .68rem; line-height: 1.4; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  box-shadow: calc(var(--px) * -1) 0 0 0 var(--bc), var(--px) 0 0 0 var(--bc), 0 calc(var(--px) * -1) 0 0 var(--bc), 0 var(--px) 0 0 var(--bc),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--color-vermelho-escuro), inset var(--px) var(--px) 0 0 rgb(255 255 255 / .28); }
+.botao:hover { filter: brightness(1.12); }
+.botao:active { box-shadow: calc(var(--px) * -1) 0 0 0 var(--bc), var(--px) 0 0 0 var(--bc), 0 calc(var(--px) * -1) 0 0 var(--bc), 0 var(--px) 0 0 var(--bc),
+    inset var(--px) var(--px) 0 0 var(--color-vermelho-escuro); transform: translateY(2px); }
+.botao svg { width: 1.4em; height: 1.4em; flex: none; }
+.botao--branco { background: #fff; color: var(--color-vermelho);
+  box-shadow: calc(var(--px) * -1) 0 0 0 var(--bc), var(--px) 0 0 0 var(--bc), 0 calc(var(--px) * -1) 0 0 var(--bc), 0 var(--px) 0 0 var(--bc),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 #d9c6c4; }
+.botao--linha { background: #fff; color: var(--color-vermelho);
+  box-shadow: calc(var(--px) * -1) 0 0 0 var(--bc), var(--px) 0 0 0 var(--bc), 0 calc(var(--px) * -1) 0 0 var(--bc), 0 var(--px) 0 0 var(--bc),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 #e6d6d4; }
+.botao--grande { font-size: .8rem; padding: 1.1em 1.6em; }
+.botao--mini { font-size: .55rem; min-height: 36px; padding: .7em .9em; background: #fff; color: var(--color-vermelho);
+  box-shadow: calc(var(--px) * -1) 0 0 0 var(--bc), var(--px) 0 0 0 var(--bc), 0 calc(var(--px) * -1) 0 0 var(--bc), 0 var(--px) 0 0 var(--bc),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 #d9c6c4; }
+
+@keyframes piscar { 50% { opacity: 0; } }

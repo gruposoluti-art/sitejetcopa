@@ -1,58 +1,26 @@
 ---
-// Home: um dia no mar do Rio como um jogo. Cada passeio é uma fase do sol:
+// Home: um dia no mar do Rio como um jogo de pixel art. Cada passeio é uma fase do sol:
 // 1 Stand Up Paddle (madrugada e nascer do sol) · 2 Jetski (manhã) · 3 Tow-in e Wake Board (dia) · 4 Lancha (pôr do sol).
+// O mundo é desenhado pixel a pixel em src/scripts/pixelmundo.ts; as fotos reais ficam nas páginas de cada serviço.
 import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Panorama from '../components/mundo/Panorama.astro';
 import IconeWhats from '../components/IconeWhats.astro';
-// figuras realistas geradas para o jogo (fundo removido); as fotos reais ficam nas páginas de cada serviço
-import supImg from '../assets/cenas/real-sup.png';
-import jetImg from '../assets/cenas/real-jet.png';
-import wakeImg from '../assets/cenas/real-wake.png';
-function ordemGalera(n: string) { return Number(n.match(/p(\d+)\.png$/)?.[1] ?? 0); }
-import lanchaCasco from '../assets/cenas/lancha/casco.png';
-// a galera da lancha recortada pessoa por pessoa, para dançar (posição em % da imagem do casco)
-const galera = Object.entries(import.meta.glob<{ default: ImageMetadata }>('../assets/cenas/lancha/p*.png', { eager: true }))
-  .sort(([a], [b]) => ordemGalera(a) - ordemGalera(b)).map(([, m]) => m.default);
-const posGalera = [[25.278,14.638,4.167],[29.444,10.197,5.278],[34.722,11.02,4.833],[39.556,10.197,3.5],[43.056,11.842,3.5],[46.556,10.526,5.389],[72.222,31.414,4.167],[76.389,31.414,3.722],[80.111,30.921,3.667],[83.778,33.388,4.278]];
 import { servicos, contato } from '../data/jetcopa';
 import { url } from '../lib/caminho';
-
-const preco = (s: (typeof servicos)[number]) => s.aPartir;
 ---
 <BaseLayout>
   <section class="jornada" data-jornada aria-label="Um dia no mar do Rio, em quatro fases">
     <div class="mundo">
-      <canvas class="mundo__gl" aria-hidden="true"></canvas>
-      <Panorama />
-      <div class="mundo__veiculos" aria-hidden="true">
-        <div class="veiculo veiculo--sup" data-v="sup"><Image class="veiculo__img" src={supImg} alt="" widths={[420, 800]} sizes="(min-width: 760px) 22vw, 50vw" loading="eager" /></div>
-        <div class="veiculo veiculo--jet" data-v="jet"><Image class="veiculo__img" src={jetImg} alt="" widths={[600, 1000]} sizes="(min-width: 760px) 34vw, 80vw" loading="eager" /></div>
-        <div class="veiculo veiculo--tow" data-v="tow">
-          <div class="reboque veiculo__img">
-            <svg class="reboque__corda" viewBox="0 0 1000 278" preserveAspectRatio="none"><path d="M154 112 Q380 176 576 198" /></svg>
-            <Image class="reboque__wake" src={wakeImg} alt="" widths={[500, 900]} sizes="(min-width: 760px) 22vw, 40vw" />
-            <Image class="reboque__jet" src={jetImg} alt="" widths={[600, 1000]} sizes="(min-width: 760px) 24vw, 44vw" />
-          </div>
-        </div>
-        <div class="veiculo veiculo--lancha" data-v="lancha">
-          <div class="lancha veiculo__img">
-            <Image class="lancha__casco" src={lanchaCasco} alt="" widths={[900, 1600]} sizes="(min-width: 760px) 55vw, 100vw" />
-            {galera.map((g, i) => (
-              <Image class="lancha__pessoa" src={g} alt="" widths={[160]} style={`left:${posGalera[i][0]}%;top:${posGalera[i][1]}%;width:${posGalera[i][2]}%;--i:${i}`} />
-            ))}
-          </div>
-        </div>
-      </div>
-      <canvas class="mundo__spray" aria-hidden="true"></canvas>
+      <canvas class="mundo__pixel" aria-hidden="true"></canvas>
+      <div class="mundo__crt" aria-hidden="true"></div>
 
       <!-- tela de título -->
       <div class="titulo" data-titulo>
-        <p class="titulo__pre">JETCOPA · The Rio Experience</p>
-        <h1 class="titulo__h1">Um dia<br />no mar do Rio</h1>
-        <p class="titulo__sub">Quatro fases, do nascer ao pôr do sol. Cada uma é um passeio.</p>
-        <a class="botao botao--branco" href="#ir-fase-1">Iniciar o dia</a>
+        <p class="titulo__pre">The Rio Experience</p>
+        <h1 class="titulo__h1"><span class="titulo__marca">JETCOPA</span><span class="titulo__sub-h">Um dia no mar do Rio</span></h1>
+        <p class="titulo__sub">4 fases · do nascer ao pôr do sol · cada fase é um passeio</p>
+        <a class="botao botao--branco" href="#ir-fase-1">▶ Iniciar o dia</a>
+        <p class="titulo__piscar" aria-hidden="true">Role para jogar ▼</p>
       </div>
 
       <!-- cartões das fases -->
@@ -60,11 +28,11 @@ const preco = (s: (typeof servicos)[number]) => s.aPartir;
         <article class="fase" data-fase={s.fase} aria-labelledby={`fase-t-${s.fase}`}>
           <p class="fase__rotulo">Fase {s.fase} · {s.periodo}</p>
           <h2 class="fase__nome" id={`fase-t-${s.fase}`}>{s.nomeCurto}</h2>
-          <p class="fase__missao">{s.missao}</p>
+          <p class="fase__missao"><span class="sr-only">{s.missao}</span><span aria-hidden="true" data-digitar>{s.missao}</span></p>
           <ul class="fase__chips">
             {[...(s.capacidades ?? s.duracoes), ...(s.local.length ? [s.local.join(' · ')] : [])].map((c) => <li>{c}</li>)}
           </ul>
-          <p class="fase__preco">{preco(s) ? <>A partir de <b>{preco(s)}</b></> : <>Valores <b>sob consulta</b></>}</p>
+          <p class="fase__preco">{s.aPartir ? <>A partir de <b>{s.aPartir}</b></> : <>Valores <b>sob consulta</b></>}</p>
           <div class="fase__acoes">
             <a class="botao" href={url(`/servicos/${s.slug}`)}>Ver a fase</a>
             <a class="botao botao--linha" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats />Reservar</a>
@@ -88,19 +56,20 @@ const preco = (s: (typeof servicos)[number]) => s.aPartir;
   <!-- fim do dia: escolha a fase -->
   <section class="selecao" aria-labelledby="t-selecao">
     <div class="selecao__topo">
-      <p class="selecao__pre">Fim do dia</p>
-      <h2 id="t-selecao">Escolha sua fase</h2>
+      <p class="selecao__pre">Fim do dia · Continue?</p>
+      <h2 id="t-selecao">Selecione a fase</h2>
       <p>Cada fase tem a sua página: como funciona, valores e por que vale a pena.</p>
     </div>
     <div class="selecao__grade">
       {servicos.map((s) => (
         <a class="carta" href={url(`/servicos/${s.slug}`)}>
-          <div class="carta__img"><Image src={s.foto} alt={s.fotoAlt} widths={[360, 560]} sizes="(min-width: 900px) 24vw, 88vw" style={`object-position:${s.foco ?? '50% 50%'}`} /></div>
+          <div class="carta__img"><Image src={s.foto} alt={s.fotoAlt} widths={[160]} sizes="160px" style={`object-position:${s.foco ?? '50% 50%'}`} /></div>
           <div class="carta__texto">
             <span class="carta__fase">Fase {s.fase} · {s.periodo}</span>
+            {s.aPartir && <span class="carta__preco">A partir de {s.aPartir}</span>}
             <h3>{s.nomeCurto}</h3>
             <p>{s.resumo}</p>
-            <span class="carta__ir">Ver a fase</span>
+            <span class="carta__ir">▶ Jogar esta fase</span>
           </div>
         </a>
       ))}
@@ -109,6 +78,7 @@ const preco = (s: (typeof servicos)[number]) => s.aPartir;
 
   <section class="fecho" aria-labelledby="t-fecho">
     <h2 id="t-fecho">Pronto para jogar?</h2>
+    <p class="fecho__piscar" aria-hidden="true">Insira uma mensagem para continuar</p>
     <p>Chama no WhatsApp {contato.whatsapp}, diga a fase, o dia e quantas pessoas.</p>
     <a class="botao botao--branco botao--grande" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats />{contato.ctaLabel}</a>
   </section>

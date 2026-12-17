@@ -17,23 +17,29 @@ const temPreco = s.valores.some((v) => v.preco);
 <BaseLayout title={s.nome} description={`${s.resumo} Reserve pelo WhatsApp ${contato.whatsapp}.`}>
   <section class={`briefing briefing--f${s.fase}`}>
     <div class="briefing__foto">
-      <Image src={s.foto} alt={s.fotoAlt} widths={[640, 1100, 1600]} sizes="100vw" loading="eager" style={`object-position:${s.foco ?? '50% 50%'}`} />
+      <Image src={s.foto} alt={s.fotoAlt} widths={[320]} sizes="320px" loading="eager" style={`object-position:${s.foco ?? '50% 50%'}`} />
     </div>
     <div class="briefing__texto">
-      <p class="briefing__fase">Fase {s.fase} de {servicos.length} · {s.periodo} · {s.hora}</p>
-      <h1>{s.nome}</h1>
-      <p class="briefing__missao">Missão: {s.missao}</p>
-      <ul class="briefing__chips">
-        {[...(s.capacidades ?? []), ...s.duracoes].map((c) => <li>{c}</li>)}
-        {s.local.length > 0 && <li>Saída: {s.local.join(' · ')}</li>}
-        {s.aPartir && <li>A partir de {s.aPartir}</li>}
-      </ul>
-      <a class="botao botao--branco botao--grande" href={`${contato.whatsappUrl}`} target="_blank" rel="noopener"><IconeWhats />Aceitar a missão</a>
+      <div class="briefing__caixa">
+        <p class="briefing__fase">Fase {s.fase} de {servicos.length} · {s.periodo}</p>
+        <div class="briefing__corpo">
+          <span class="rotulo">Briefing da missão</span>
+          <h1>{s.nome}</h1>
+          <p class="briefing__missao">Missão: {s.missao}</p>
+          <ul class="briefing__chips">
+            {[...(s.capacidades ?? []), ...s.duracoes].map((c) => <li>{c}</li>)}
+            {s.local.length > 0 && <li>Saída: {s.local.join(' · ')}</li>}
+            {s.aPartir && <li>A partir de {s.aPartir}</li>}
+          </ul>
+          <a class="botao botao--grande" href={`${contato.whatsappUrl}`} target="_blank" rel="noopener"><IconeWhats />Aceitar a missão</a>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="bloco">
     <div class="bloco__intro">
+      <span class="rotulo">Tutorial</span>
       <h2>Como funciona</h2>
       <p>{s.resumo}</p>
       <p class="bloco__horario"><b>Quando:</b> {s.horario}</p>
@@ -51,6 +57,7 @@ const temPreco = s.valores.some((v) => v.preco);
 
   <section class="bloco bloco--vermelho" id="valores">
     <div class="bloco__intro">
+      <span class="rotulo">Loja</span>
       <h2>Valores</h2>
       <p>{temPreco ? 'Confirme a disponibilidade da data e do horário pelo WhatsApp.' : 'Os valores mudam com a data e o tamanho do grupo. Peça o seu pelo WhatsApp e receba na hora.'}</p>
     </div>
@@ -67,7 +74,7 @@ const temPreco = s.valores.some((v) => v.preco);
   </section>
 
   <section class="bloco">
-    <div class="bloco__intro"><h2>Por que fazer</h2></div>
+    <div class="bloco__intro"><span class="rotulo">Recompensas</span><h2>Por que fazer</h2></div>
     <ul class="recompensas">
       {s.porque.map((r) => <li>{r}</li>)}
     </ul>
