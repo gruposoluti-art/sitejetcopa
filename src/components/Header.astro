@@ -1,26 +1,18 @@
 ---
 import { Image } from 'astro:assets';
-import logo from '../assets/logos/jetcopa-logo-creme.png';
+import logo from '../assets/logos/jetcopa-logo-branco.png';
 import IconeWhats from './IconeWhats.astro';
-import { contato } from '../data/jetcopa';
+import { contato, servicos } from '../data/jetcopa';
 import { url } from '../lib/caminho';
-const links = [
-  { href: url('/#missoes'), label: 'Missões' },
-  { href: url('/#nascer-do-sol'), label: 'Nascer do sol' },
-  { href: url('/#jetcopa'), label: 'A JETCOPA' },
-  { href: url('/reservas'), label: 'Reservas' },
-];
 ---
 <header class="barra">
-  <nav class="barra__nav">
-    <a href={url('/')} class="shrink-0" aria-label="JETCOPA, página inicial">
-      <Image src={logo} alt="JETCOPA" height={64} class="h-12 md:h-14 w-auto" loading="eager" />
+  <nav class="barra__nav" aria-label="Principal">
+    <a href={url('/')} class="barra__logo" aria-label="JETCOPA, página inicial">
+      <Image src={logo} alt="JETCOPA" height={64} loading="eager" />
     </a>
     <ul class="barra__links">
-      {links.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+      {servicos.map((s) => <li><a href={url(`/servicos/${s.slug}`)}><small>Fase {s.fase}</small>{s.nomeCurto}</a></li>)}
     </ul>
-    <a class="cta-whats cta-whats--mini" href={contato.whatsappUrl} target="_blank" rel="noopener">
-      <IconeWhats /><span class="hidden sm:inline">{contato.ctaLabel}</span><span class="sm:hidden">Reservar</span>
-    </a>
+    <a class="botao botao--mini" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats /><span>Reservar</span></a>
   </nav>
 </header>

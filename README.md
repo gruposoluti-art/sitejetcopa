@@ -19,17 +19,18 @@ Projeto independente (não compartilha código nem histórico com `sitequerorio`
 | `npm run preview` | Visualiza o build localmente                 |
 
 ## Estrutura
+O site é um dia no mar do Rio jogado como um jogo: rolar a home faz o sol andar e cada passeio é uma fase.
+Fase 1 Stand Up Paddle (madrugada, o sol nasce) · Fase 2 Jetski (manhã) · Fase 3 Tow-in e Wake Board (dia) · Fase 4 Lancha privada (pôr do sol).
 ```
 src/
-  assets/       logos/, artes/, recortes/ do mosaico e cenas/ (jetskis e galera sem fundo, recortados das artes)
-  components/   HeroCorrida (jetski Copacabana > jetski Barra > lancha), NascerDoSol,
-                cenas/ (Cena, Serra: morros em silhueta; Lancha: casco + galera recortada), PosterTitulo, FaixaInfo, Header, Footer
-  data/         jetcopa.ts: serviços, capacidades, saídas, contato, CNPJ (edite aqui)
-  scripts/      corrida.ts (coreografia da rolagem), marGL.ts (céu e mar em WebGL) e montar.ts (liga o motor)
-  styles/       global.css (tokens) e site.css (seções)
-public/         scrollcraft/ (motor), textures/ (ondas do logo, mar), ícones, og-image
-scrollcraft/    BRIEF.md e registro de builds da skill
+  assets/       logos/, artes/, fotos/ (reais), cenas/ (jetskis e galera sem fundo)
+  components/   mundo/ (Panorama: orla de Urca à Barra em SVG; Sup: remador), cenas/Lancha, Header, Footer
+  data/         jetcopa.ts: as 4 fases, como funciona, valores, por que fazer, contato, CNPJ (edite aqui)
+  pages/        index.astro (a jornada) e servicos/[slug].astro (uma página por fase)
+  scripts/      jornada.ts (rolagem → hora do dia, luz, veículos, espuma, HUD), marGL.ts (céu e mar em WebGL), montar.ts
+  styles/       global.css (tokens vermelho e branco, botões) e site.css (páginas)
 ```
+Valores: deixe `preco` vazio em `jetcopa.ts` e o site mostra "Sob consulta".
 
 ## Pendências
 - [ ] Preços de cada passeio e do drone (`preco` em `src/data/jetcopa.ts`)

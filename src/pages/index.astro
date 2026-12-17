@@ -1,104 +1,108 @@
 ---
+// Home: um dia no mar do Rio como um jogo. Cada passeio é uma fase do sol:
+// 1 Stand Up Paddle (madrugada e nascer do sol) · 2 Jetski (manhã) · 3 Tow-in e Wake Board (dia) · 4 Lancha (pôr do sol).
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PosterTitulo from '../components/PosterTitulo.astro';
-import HeroCorrida from '../components/HeroCorrida.astro';
-import NascerDoSol from '../components/NascerDoSol.astro';
+import Panorama from '../components/mundo/Panorama.astro';
+import Sup from '../components/mundo/Sup.astro';
+import Lancha from '../components/cenas/Lancha.astro';
 import IconeWhats from '../components/IconeWhats.astro';
-import logoOriginal from '../assets/logos/jetcopa-logo-original.jpg';
-import { servicos, galeria, contato, fotos } from '../data/jetcopa';
+import jetA from '../assets/cenas/jetski-a.png';
+import jetCasal from '../assets/cenas/jetski-casal.png';
+import { servicos, contato, fotos } from '../data/jetcopa';
+import { url } from '../lib/caminho';
 
-// Grade "Reconhece esse Rio?": 13 casas, a central maior; as das bordas ficam esmaecidas
-const casas = [
-  { c: 2, r: 1, img: 0 }, { c: 3, r: 1, img: 2, f: true }, { c: 4, r: 1, img: 1 },
-  { c: 1, r: 2, img: 3 }, { c: 2, r: 2, img: 6, f: true }, { c: 3, r: 2, logo: true }, { c: 4, r: 2, img: 8, f: true }, { c: 5, r: 2, img: 5 },
-  { c: 2, r: 3, img: 6 }, { c: 3, r: 3, img: 4, f: true }, { c: 4, r: 3, img: 7 },
-];
-const tagsJetcopa = ['Jetski', 'Lancha', 'Nascer do sol', 'Wake Board', 'Tow-in', 'Drone'];
+const preco = (s: (typeof servicos)[number]) => s.valores.find((v) => v.preco)?.preco;
 ---
 <BaseLayout>
-  <HeroCorrida />
-  <NascerDoSol />
+  <section class="jornada" data-jornada aria-label="Um dia no mar do Rio, em quatro fases">
+    <div class="mundo">
+      <canvas class="mundo__gl" aria-hidden="true"></canvas>
+      <Panorama />
+      <div class="mundo__veiculos" aria-hidden="true">
+        <div class="veiculo veiculo--sup" data-v="sup"><Sup /></div>
+        <div class="veiculo veiculo--jet" data-v="jet"><Image src={jetA} alt="" widths={[500]} loading="eager" /></div>
+        <div class="veiculo veiculo--foto" data-v="casal"><Image src={jetCasal} alt="" widths={[700, 1100]} sizes="(min-width: 760px) 44vw, 90vw" loading="eager" /></div>
+        <div class="veiculo veiculo--lancha" data-v="lancha"><Lancha /></div>
+      </div>
+      <canvas class="mundo__spray" aria-hidden="true"></canvas>
 
-  <!-- Reconhece esse Rio? -->
-  <section class="secao galeria" data-sc-act="flow" data-sc-drift="#3a0907" aria-labelledby="t-galeria">
-    <div class="galeria__titulo">
-      <PosterTitulo w1="Reconhece" w2="esse Rio?" class="text-5xl md:text-7xl" />
-    </div>
-    <div class="galeria__grade" data-sc-in data-sc-stagger="70">
-      {casas.map((k) => (
-        <div class:list={['galeria__casa', k.f && 'galeria__casa--longe', k.logo && 'galeria__casa--centro']}
-             style={`grid-column:${k.c};grid-row:${k.r}`}>
-          <div class="galeria__moldura" data-sc-tilt={k.f ? undefined : '7'}>
-            {k.logo
-              ? <Image src={logoOriginal} alt="Logo JETCOPA sobre o vermelho com ondas" widths={[300, 520]} sizes="(min-width: 768px) 22vw, 40vw" />
-              : <Image src={galeria[k.img!].src} alt={k.f ? '' : galeria[k.img!].alt} widths={[240, 420]} sizes="(min-width: 768px) 16vw, 30vw" />}
-          </div>
+      <!-- câmera do drone na fase 3 -->
+      <div class="drone" data-drone aria-hidden="true">
+        <div class="drone__tela">
+          <Image src={fotos.droneCurva} alt="" widths={[640, 1000]} sizes="(min-width: 900px) 40vw, 86vw" />
+          <span class="drone__rec">REC</span>
+          <span class="drone__alt">Câmera do drone</span>
         </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- A JETCOPA -->
-  <section id="jetcopa" class="secao historia" data-sc-act="flow" data-sc-drift="#230606">
-    <div class="historia__titulo"><PosterTitulo w1="A Jetcopa" w2="The Rio Experience" w2Size=".62em" class="text-5xl md:text-7xl" /></div>
-    <div class="historia__linha">
-      <figure class="historia__img" data-sc-reveal="left">
-        <Image src={fotos.lanchaReal} alt="Galera comemorando no flybridge de uma lancha da JETCOPA na Baía de Guanabara" widths={[480, 760]} sizes="(min-width: 900px) 46vw, 92vw" />
-      </figure>
-      <div class="historia__texto" data-sc-in>
-        <p>A JETCOPA leva você pra viver o Rio de dentro do mar. Jetski em Copacabana e na Barra da Tijuca, lancha com a sua turma saindo da Barra, da Marina da Glória e da Urca, e agora o nascer do sol em Copacabana.</p>
-        <ul class="historia__tags">{tagsJetcopa.map((t) => <li>{t}</li>)}</ul>
       </div>
-    </div>
-    <div class="historia__linha historia__linha--inversa">
-      <div class="historia__texto" data-sc-in>
-        <p>Atendemos todos os dias, das 10h às 17h. Quer guardar o rolê? O drone filma seu passeio do alto: jetski, nascer do sol, Wake Board ou Tow-in.</p>
-        <p class="historia__legal">CNPJ {contato.cnpj} · CADASTUR {contato.cadastur}</p>
-      </div>
-      <figure class="historia__img" data-sc-reveal="right">
-        <Image src={fotos.droneRastro} alt="Dois jetskis da JETCOPA vistos pelo drone, com rastro de espuma no mar" widths={[480, 760]} sizes="(min-width: 900px) 46vw, 92vw" />
-      </figure>
-    </div>
-  </section>
 
-  <!-- Missões -->
-  <section id="missoes" class="secao missoes" data-sc-act="flow" data-sc-drift="#3f0a08">
-    <div class="missoes__titulo"><PosterTitulo w1="Escolha" w2="sua missão" class="text-5xl md:text-7xl" /></div>
-    <div class="missoes__painel" data-sc-in data-sc-stagger="90">
-      {servicos.map((s, i) => (
-        <article class:list={['missao', i % 2 ? 'missao--b' : 'missao--a']} id={`missao-${s.id}`}>
-          <div class="missao__img">
-            {s.arte
-              ? <Image src={s.arte} alt={s.arteAlt ?? ''} widths={[280, 440]} sizes="(min-width: 900px) 19vw, 70vw" style={`object-position:${s.foco ?? '50% 0%'}`} />
-              : s.id === 'drone'
-                ? <div class="missao__tipo missao__tipo--drone"><span>+ Drone</span><em>visto do céu</em></div>
-                : <div class="missao__tipo ceu-por-do-sol"><span>Wake<br />Board</span><em>e Tow-in</em></div>}
-            {s.novo && <span class="missao__novo">Novo</span>}
-          </div>
-          <div class="missao__legenda">
-            <p class="missao__rotulo">{s.missao}</p>
-            <h3>{s.nome}</h3>
-            <p>{s.descricao}</p>
-            <ul>
-              {[...(s.capacidades ?? s.duracoes), ...(s.embarque.length ? [s.embarque.join(' · ')] : []), ...(s.drone ? ['+ Drone'] : [])].map((t) => <li>{t}</li>)}
-            </ul>
+      <!-- tela de título -->
+      <div class="titulo" data-titulo>
+        <p class="titulo__pre">JETCOPA · The Rio Experience</p>
+        <h1 class="titulo__h1">Um dia<br />no mar do Rio</h1>
+        <p class="titulo__sub">Quatro fases, do nascer ao pôr do sol. Cada uma é um passeio.</p>
+        <a class="botao botao--branco" href="#ir-fase-1">Iniciar o dia</a>
+      </div>
+
+      <!-- cartões das fases -->
+      {servicos.map((s) => (
+        <article class="fase" data-fase={s.fase} aria-labelledby={`fase-t-${s.fase}`}>
+          <p class="fase__rotulo">Fase {s.fase} · {s.periodo}</p>
+          <h2 class="fase__nome" id={`fase-t-${s.fase}`}>{s.nomeCurto}</h2>
+          <p class="fase__missao">{s.missao}</p>
+          <ul class="fase__chips">
+            {[...(s.capacidades ?? s.duracoes), ...(s.local.length ? [s.local.join(' · ')] : [])].map((c) => <li>{c}</li>)}
+          </ul>
+          <p class="fase__preco">{preco(s) ? <>A partir de <b>{preco(s)}</b></> : <>Valores <b>sob consulta</b></>}</p>
+          <div class="fase__acoes">
+            <a class="botao" href={url(`/servicos/${s.slug}`)}>Ver a fase</a>
+            <a class="botao botao--linha" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats />Reservar</a>
           </div>
         </article>
       ))}
+
+      <!-- HUD -->
+      <div class="hud" data-hud aria-hidden="true">
+        <div class="hud__relogio"><span data-hora>04:50</span><small data-periodo>Madrugada</small></div>
+        <div class="hud__barra">
+          <div class="hud__trilho"><span class="hud__sol" data-sol></span></div>
+          <ol class="hud__fases">{servicos.map((s) => <li data-marca={s.fase}>{s.nomeCurto}</li>)}</ol>
+        </div>
+      </div>
+    </div>
+    <!-- marcadores de rolagem (as âncoras #fase-N levam até aqui) -->
+    {servicos.map((s, i) => <span class="jornada__marca" id={`ir-fase-${s.fase}`} style={`--em:${[0.1, 0.33, 0.55, 0.78][i]}`}></span>)}
+  </section>
+
+  <!-- fim do dia: escolha a fase -->
+  <section class="selecao" aria-labelledby="t-selecao">
+    <div class="selecao__topo">
+      <p class="selecao__pre">Fim do dia</p>
+      <h2 id="t-selecao">Escolha sua fase</h2>
+      <p>Cada fase tem a sua página: como funciona, valores e por que vale a pena.</p>
+    </div>
+    <div class="selecao__grade">
+      {servicos.map((s) => (
+        <a class="carta" href={url(`/servicos/${s.slug}`)}>
+          <div class="carta__img"><Image src={s.foto} alt={s.fotoAlt} widths={[360, 560]} sizes="(min-width: 900px) 24vw, 88vw" style={`object-position:${s.foco ?? '50% 50%'}`} /></div>
+          <div class="carta__texto">
+            <span class="carta__fase">Fase {s.fase} · {s.periodo}</span>
+            <h3>{s.nomeCurto}</h3>
+            <p>{s.resumo}</p>
+            <span class="carta__ir">Ver a fase</span>
+          </div>
+        </a>
+      ))}
     </div>
   </section>
 
-  <!-- Fecho -->
-  <section class="secao fecho" data-sc-act="flow" data-sc-drift="#180505">
-    <div class="fecho__caixa">
-      <PosterTitulo w1="Leve seu rolê" w2="pro próximo nível" w2Size=".7em" class="text-4xl md:text-6xl" />
-      <p>{contato.horario}. Chama no WhatsApp {contato.whatsapp}, conta a missão, o dia e quantas pessoas.</p>
-      <a class="cta-whats cta-whats--grande" href={contato.whatsappUrl} target="_blank" rel="noopener" data-sc-magnet="0.25"><IconeWhats />{contato.ctaLabel}</a>
-    </div>
+  <section class="fecho" aria-labelledby="t-fecho">
+    <h2 id="t-fecho">Pronto para jogar?</h2>
+    <p>Chama no WhatsApp {contato.whatsapp}, diga a fase, o dia e quantas pessoas.</p>
+    <a class="botao botao--branco botao--grande" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats />{contato.ctaLabel}</a>
   </section>
 
   <script>
-    import '../scripts/corrida';
+    import '../scripts/jornada';
   </script>
 </BaseLayout>

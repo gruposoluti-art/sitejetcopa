@@ -31,3 +31,8 @@ turquesa `#0E5E5C` (só água/jets, até ~10%).
 - Tom: amigo carioca chamando pra água — "Bora", "Acelera", "Aceitar missão". Máx. 3 emojis.
 - Nada de logos, nomes, fontes ou frases de jogos de terceiros.
 - Só ilustrar pessoas reais com autorização escrita; nada de depoimentos inventados.
+
+## Dez/2026: conceito "um dia no mar do Rio" (substitui o fundo escuro anterior)
+- **Cores da interface: vermelho `#BF0102` e branco.** Apoio: vermelho-escuro `#7D0001` e tinta `#1D0807` para texto. Laranja, amarelo e rosa saem da interface.
+- O céu e o mar da home mudam com a hora (noite → nascer → dia → pôr do sol); essas cores são do cenário, não da marca.
+- Linguagem de jogo (fase, missão, HUD, "Iniciar o dia") é própria da JETCOPA. Nada de logos, nomes, fontes ou frases de jogos de terceiros.

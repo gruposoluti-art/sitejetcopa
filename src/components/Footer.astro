@@ -1,25 +1,26 @@
 ---
 import { Image } from 'astro:assets';
-import logo from '../assets/logos/jetcopa-logo-creme.png';
+import logo from '../assets/logos/jetcopa-logo-branco.png';
 import IconeWhats from './IconeWhats.astro';
-import { contato } from '../data/jetcopa';
+import { contato, servicos } from '../data/jetcopa';
+import { url } from '../lib/caminho';
 const year = new Date().getFullYear();
 ---
 <footer class="rodape">
   <div class="rodape__linha">
-    <a class="cta-whats" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats />{contato.ctaLabel}</a>
-    <Image src={logo} alt="JETCOPA" height={110} class="h-24 w-auto" />
-    <ul class="rodape__redes">
-      <li><a href={contato.instagramUrl} target="_blank" rel="noopener" aria-label="Instagram @jetcopa">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
-      </a></li>
-      <li><a href={contato.whatsappUrl} target="_blank" rel="noopener" aria-label={`WhatsApp ${contato.whatsapp}`}><IconeWhats /></a></li>
+    <Image src={logo} alt="JETCOPA" height={110} class="rodape__logo" />
+    <ul class="rodape__fases">
+      {servicos.map((s) => <li><a href={url(`/servicos/${s.slug}`)}>Fase {s.fase} · {s.nomeCurto}</a></li>)}
     </ul>
+    <div class="rodape__contato">
+      <a class="botao botao--branco" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats />{contato.ctaLabel}</a>
+      <p>WhatsApp {contato.whatsapp}</p>
+      <p><a href={contato.instagramUrl} target="_blank" rel="noopener">@{contato.instagram}</a></p>
+    </div>
   </div>
   <div class="rodape__info">
-    <p>{contato.horario} · WhatsApp {contato.whatsapp} · @{contato.instagram}</p>
     <p>Saídas: Copacabana, Barra da Tijuca, Marina da Glória e Urca</p>
     <p>CNPJ {contato.cnpj} · CADASTUR {contato.cadastur}</p>
-    <p class="rodape__copy">© {year} JETCOPA · {contato.site} · The Rio Experience</p>
+    <p>© {year} JETCOPA · {contato.site} · The Rio Experience</p>
   </div>
 </footer>

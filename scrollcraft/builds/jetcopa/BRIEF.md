@@ -1,3 +1,8 @@
+> **Dez/2026: brief substituído.** Conceito atual: a home é um dia de jogo. A rolagem é o relógio: 04:48 → 18:45.
+> Fase 1 SUP ao nascer do sol, fase 2 jetski de manhã, fase 3 tow-in/wake com câmera de drone, fase 4 lancha no pôr do sol.
+> Movimento assinatura mantido: a velocidade da rolagem é o acelerador (espuma no casco). Cada fase tem página própria (`/servicos/<slug>/`).
+> O texto abaixo é o brief anterior, guardado como histórico.
+
 # BRIEF · JETCOPA
 
 Respostas do cliente onde dadas (mensagem de 13/12/2026); o resto são **decisões autorais** sob a direção dada

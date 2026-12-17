@@ -1,0 +1,83 @@
+---
+// Página de cada fase/serviço: briefing da missão, como funciona, valores e por que fazer.
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IconeWhats from '../../components/IconeWhats.astro';
+import { servicos, contato } from '../../data/jetcopa';
+import { url } from '../../lib/caminho';
+
+export function getStaticPaths() {
+  return servicos.map((s) => ({ params: { slug: s.slug } }));
+}
+const s = servicos.find((x) => x.slug === Astro.params.slug)!;
+const ant = servicos.find((x) => x.fase === s.fase - 1);
+const prox = servicos.find((x) => x.fase === s.fase + 1);
+const temPreco = s.valores.some((v) => v.preco);
+---
+<BaseLayout title={s.nome} description={`${s.resumo} Reserve pelo WhatsApp ${contato.whatsapp}.`}>
+  <section class={`briefing briefing--f${s.fase}`}>
+    <div class="briefing__foto">
+      <Image src={s.foto} alt={s.fotoAlt} widths={[640, 1100, 1600]} sizes="100vw" loading="eager" style={`object-position:${s.foco ?? '50% 50%'}`} />
+    </div>
+    <div class="briefing__texto">
+      <p class="briefing__fase">Fase {s.fase} de {servicos.length} · {s.periodo} · {s.hora}</p>
+      <h1>{s.nome}</h1>
+      <p class="briefing__missao">Missão: {s.missao}</p>
+      <ul class="briefing__chips">
+        {[...(s.capacidades ?? []), ...s.duracoes].map((c) => <li>{c}</li>)}
+        {s.local.length > 0 && <li>Saída: {s.local.join(' · ')}</li>}
+      </ul>
+      <a class="botao botao--branco botao--grande" href={`${contato.whatsappUrl}`} target="_blank" rel="noopener"><IconeWhats />Aceitar a missão</a>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="bloco__intro">
+      <h2>Como funciona</h2>
+      <p>{s.resumo}</p>
+    </div>
+    <ol class="passos">
+      {s.comoFunciona.map((p, i) => (
+        <li class="passo">
+          <span class="passo__n">Passo {i + 1}</span>
+          <h3>{p.titulo}</h3>
+          <p>{p.texto}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="bloco bloco--vermelho" id="valores">
+    <div class="bloco__intro">
+      <h2>Valores</h2>
+      <p>{temPreco ? 'Valores por passeio. Confirme a disponibilidade da data pelo WhatsApp.' : 'Os valores mudam com a data e o tamanho do grupo. Peça o seu pelo WhatsApp e receba na hora.'}</p>
+    </div>
+    <table class="valores">
+      <thead><tr><th scope="col">Opção</th><th scope="col">Detalhe</th><th scope="col">Valor</th></tr></thead>
+      <tbody>
+        {s.valores.map((v) => (
+          <tr><th scope="row">{v.item}</th><td>{v.detalhe ?? ''}</td><td class="valores__preco">{v.preco ?? 'Sob consulta'}</td></tr>
+        ))}
+      </tbody>
+    </table>
+    {s.aConfirmar && <p class="valores__nota">{s.aConfirmar}</p>}
+    <a class="botao botao--branco" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats />Pedir valores no WhatsApp</a>
+  </section>
+
+  <section class="bloco">
+    <div class="bloco__intro"><h2>Por que fazer</h2></div>
+    <ul class="recompensas">
+      {s.porque.map((r) => <li>{r}</li>)}
+    </ul>
+    {s.galeria.length > 1 && (
+      <div class="galeria">
+        {s.galeria.map((g) => <figure><Image src={g.src} alt={g.alt} widths={[480, 800]} sizes="(min-width: 900px) 33vw, 90vw" /></figure>)}
+      </div>
+    )}
+  </section>
+
+  <nav class="proxima" aria-label="Outras fases">
+    {ant ? <a href={url(`/servicos/${ant.slug}`)}><small>Fase anterior</small>{ant.nomeCurto}</a> : <a href={url('/')}><small>Voltar</small>Início do dia</a>}
+    {prox ? <a href={url(`/servicos/${prox.slug}`)}><small>Próxima fase</small>{prox.nomeCurto}</a> : <a href={url('/')}><small>Recomeçar</small>Um novo dia</a>}
+  </nav>
+</BaseLayout>
