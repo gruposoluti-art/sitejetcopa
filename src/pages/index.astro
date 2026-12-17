@@ -2,6 +2,7 @@
 // Home: um dia no mar do Rio como um jogo. Cada passeio é uma fase do sol:
 // 1 Stand Up Paddle (madrugada e nascer do sol) · 2 Jetski (manhã) · 3 Tow-in e Wake Board (dia) · 4 Lancha (pôr do sol).
 import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Panorama from '../components/mundo/Panorama.astro';
 import IconeWhats from '../components/IconeWhats.astro';
@@ -9,11 +10,16 @@ import IconeWhats from '../components/IconeWhats.astro';
 import supImg from '../assets/cenas/real-sup.png';
 import jetImg from '../assets/cenas/real-jet.png';
 import wakeImg from '../assets/cenas/real-wake.png';
-import lanchaImg from '../assets/cenas/real-lancha.png';
+function ordemGalera(n: string) { return Number(n.match(/p(\d+)\.png$/)?.[1] ?? 0); }
+import lanchaCasco from '../assets/cenas/lancha/casco.png';
+// a galera da lancha recortada pessoa por pessoa, para dançar (posição em % da imagem do casco)
+const galera = Object.entries(import.meta.glob<{ default: ImageMetadata }>('../assets/cenas/lancha/p*.png', { eager: true }))
+  .sort(([a], [b]) => ordemGalera(a) - ordemGalera(b)).map(([, m]) => m.default);
+const posGalera = [[25.278,14.638,4.167],[29.444,10.197,5.278],[34.722,11.02,4.833],[39.556,10.197,3.5],[43.056,11.842,3.5],[46.556,10.526,5.389],[72.222,31.414,4.167],[76.389,31.414,3.722],[80.111,30.921,3.667],[83.778,33.388,4.278]];
 import { servicos, contato } from '../data/jetcopa';
 import { url } from '../lib/caminho';
 
-const preco = (s: (typeof servicos)[number]) => s.valores.find((v) => v.preco)?.preco;
+const preco = (s: (typeof servicos)[number]) => s.aPartir;
 ---
 <BaseLayout>
   <section class="jornada" data-jornada aria-label="Um dia no mar do Rio, em quatro fases">
@@ -25,12 +31,19 @@ const preco = (s: (typeof servicos)[number]) => s.valores.find((v) => v.preco)?.
         <div class="veiculo veiculo--jet" data-v="jet"><Image class="veiculo__img" src={jetImg} alt="" widths={[600, 1000]} sizes="(min-width: 760px) 34vw, 80vw" loading="eager" /></div>
         <div class="veiculo veiculo--tow" data-v="tow">
           <div class="reboque veiculo__img">
-            <svg class="reboque__corda" viewBox="0 0 1000 278" preserveAspectRatio="none"><path d="M388 72 Q500 112 606 140" /></svg>
+            <svg class="reboque__corda" viewBox="0 0 1000 278" preserveAspectRatio="none"><path d="M154 112 Q380 176 576 198" /></svg>
             <Image class="reboque__wake" src={wakeImg} alt="" widths={[500, 900]} sizes="(min-width: 760px) 22vw, 40vw" />
             <Image class="reboque__jet" src={jetImg} alt="" widths={[600, 1000]} sizes="(min-width: 760px) 24vw, 44vw" />
           </div>
         </div>
-        <div class="veiculo veiculo--lancha" data-v="lancha"><Image class="veiculo__img" src={lanchaImg} alt="" widths={[900, 1600]} sizes="(min-width: 760px) 55vw, 100vw" /></div>
+        <div class="veiculo veiculo--lancha" data-v="lancha">
+          <div class="lancha veiculo__img">
+            <Image class="lancha__casco" src={lanchaCasco} alt="" widths={[900, 1600]} sizes="(min-width: 760px) 55vw, 100vw" />
+            {galera.map((g, i) => (
+              <Image class="lancha__pessoa" src={g} alt="" widths={[160]} style={`left:${posGalera[i][0]}%;top:${posGalera[i][1]}%;width:${posGalera[i][2]}%;--i:${i}`} />
+            ))}
+          </div>
+        </div>
       </div>
       <canvas class="mundo__spray" aria-hidden="true"></canvas>
 

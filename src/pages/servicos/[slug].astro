@@ -26,6 +26,7 @@ const temPreco = s.valores.some((v) => v.preco);
       <ul class="briefing__chips">
         {[...(s.capacidades ?? []), ...s.duracoes].map((c) => <li>{c}</li>)}
         {s.local.length > 0 && <li>Saída: {s.local.join(' · ')}</li>}
+        {s.aPartir && <li>A partir de {s.aPartir}</li>}
       </ul>
       <a class="botao botao--branco botao--grande" href={`${contato.whatsappUrl}`} target="_blank" rel="noopener"><IconeWhats />Aceitar a missão</a>
     </div>
@@ -35,6 +36,7 @@ const temPreco = s.valores.some((v) => v.preco);
     <div class="bloco__intro">
       <h2>Como funciona</h2>
       <p>{s.resumo}</p>
+      <p class="bloco__horario"><b>Quando:</b> {s.horario}</p>
     </div>
     <ol class="passos">
       {s.comoFunciona.map((p, i) => (
@@ -50,7 +52,7 @@ const temPreco = s.valores.some((v) => v.preco);
   <section class="bloco bloco--vermelho" id="valores">
     <div class="bloco__intro">
       <h2>Valores</h2>
-      <p>{temPreco ? 'Valores por passeio. Confirme a disponibilidade da data pelo WhatsApp.' : 'Os valores mudam com a data e o tamanho do grupo. Peça o seu pelo WhatsApp e receba na hora.'}</p>
+      <p>{temPreco ? 'Confirme a disponibilidade da data e do horário pelo WhatsApp.' : 'Os valores mudam com a data e o tamanho do grupo. Peça o seu pelo WhatsApp e receba na hora.'}</p>
     </div>
     <table class="valores">
       <thead><tr><th scope="col">Opção</th><th scope="col">Detalhe</th><th scope="col">Valor</th></tr></thead>
@@ -61,7 +63,7 @@ const temPreco = s.valores.some((v) => v.preco);
       </tbody>
     </table>
     {s.aConfirmar && <p class="valores__nota">{s.aConfirmar}</p>}
-    <a class="botao botao--branco" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats />Pedir valores no WhatsApp</a>
+    <a class="botao botao--branco" href={contato.whatsappUrl} target="_blank" rel="noopener"><IconeWhats />{temPreco ? 'Reservar no WhatsApp' : 'Pedir valores no WhatsApp'}</a>
   </section>
 
   <section class="bloco">

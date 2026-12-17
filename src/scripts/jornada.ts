@@ -82,21 +82,26 @@ if (raiz) {
   const marcas = [...hud.querySelectorAll<HTMLElement>('[data-marca]')];
   const V = (k: string) => raiz.querySelector<HTMLElement>(`[data-v="${k}"]`)!;
   const veic = [
-    { el: V('sup'), alvo: V('sup').querySelector<HTMLElement>('.veiculo__img')!, em: SUP, esc: 0.6, lancha: false },
-    { el: V('jet'), alvo: V('jet').querySelector<HTMLElement>('.veiculo__img')!, em: JET, esc: 1, lancha: false },
-    { el: V('tow'), alvo: V('tow').querySelector<HTMLElement>('.veiculo__img')!, em: TOW, esc: 1, lancha: false },
-    { el: V('lancha'), alvo: V('lancha').querySelector<HTMLElement>('.veiculo__img')!, em: LANCHA, esc: 1.5, lancha: true },
+    { el: V('sup'), alvo: V('sup').querySelector<HTMLElement>('.veiculo__img')!, em: SUP, esc: 0.6, lancha: false, fx: 1 },
+    { el: V('jet'), alvo: V('jet').querySelector<HTMLElement>('.veiculo__img')!, em: JET, esc: 1, lancha: false, fx: 1 },
+    { el: V('tow'), alvo: V('tow').querySelector<HTMLElement>('.veiculo__img')!, em: TOW, esc: 1, lancha: false, fx: 1 },
+    { el: V('lancha'), alvo: V('lancha').querySelector<HTMLElement>('.veiculo__img')!, em: LANCHA, esc: 1.5, lancha: true, fx: 1 },
   ];
-  const espelho = false, dirV = 1;
+  // remada do SUP: ciclo de ~1,4 s; a pá entra na água no começo de cada ciclo
+  const REMADA = 1.4;
+  const PA: [number, number] = [0.43, 0.97];
+  let ultimaRemada = -1;
 
   // x em vw e "acelerador automático" de cada veículo ao longo da rolagem
+  // k = quanto o veículo está "livre" no meio da fase para fazer curvas sozinho (0 entrando/saindo, 1 no meio)
   const passa = (p: number, a: number, b: number, c: number, d: number) => {
-    if (p < a || p > d) return { x: 0, auto: 0, vis: false };
-    if (p < b) return { x: lerp(-125, -4, easeOut(seg(p, a, b))), auto: 1, vis: true };
-    if (p < c) return { x: lerp(-2, 2, seg(p, b, c)), auto: 0.4, vis: true };
-    return { x: lerp(4, 135, easeIn(seg(p, c, d))), auto: 1, vis: true };
+    if (p < a || p > d) return { x: 0, auto: 0, vis: false, k: 0 };
+    const k = seg(p, lerp(a, b, 0.5), b) * (1 - seg(p, c, lerp(c, d, 0.35)));
+    if (p < b) return { x: lerp(-125, -4, easeOut(seg(p, a, b))), auto: 1, vis: true, k };
+    if (p < c) return { x: lerp(-2, 2, seg(p, b, c)), auto: 0.6, vis: true, k };
+    return { x: lerp(4, 135, easeIn(seg(p, c, d))), auto: 1, vis: true, k };
   };
-  const pose = (i: number, p: number): { x: number; auto: number; vis: boolean } => {
+  const pose = (i: number, p: number): { x: number; auto: number; vis: boolean; k?: number } => {
     if (i === 0) { // SUP: deriva devagar durante a madrugada e sai quando o dia clareia
       if (p < 0.04 || p > 0.33) return { x: 0, auto: 0, vis: false };
       return { x: lerp(-30, 4, seg(p, 0.04, 0.27)) + easeIn(seg(p, 0.27, 0.33)) * 90, auto: 0.15, vis: true };
@@ -206,13 +211,29 @@ if (raiz) {
     // veículos
     let autoMax = 0;
     veic.forEach((v, i) => {
-      const { x, auto, vis } = pose(i, p);
+      const { x, auto, vis, k = 0 } = pose(i, p);
       v.el.style.visibility = vis ? 'visible' : 'hidden';
       if (!vis) return;
       autoMax = Math.max(autoMax, auto);
       const bal = Math.sin(t * (v.lancha ? 1.5 : 2.5) + i) * (v.lancha ? 4 : i === 0 ? 3 : 6) * (1 - thr * 0.5);
-      const inc = i === 0 ? Math.sin(t * 1.3) * 1.2 : (v.lancha ? -0.8 - thr * 2 : -2 - thr * 7) * dirV;
-      v.el.style.transform = `translate3d(${x}vw, ${bal - (i === 0 ? 0 : thr * 8)}px, 0) rotate(${inc}deg)`;
+      let dx = 0, dy = 0, esc = 1, fx = 1, inc: number;
+      if (i === 0) {
+        // remada: avança um pouco a cada puxada e inclina para a frente
+        const c = (t / REMADA) % 1;
+        dx = (movel() ? 0.6 : 0.9) * Math.sin(c * Math.PI);
+        inc = Math.sin(t * 1.3) * 1.2 + (c < 0.45 ? Math.sin((c / 0.45) * Math.PI) * 2.2 : 0);
+      } else if (i === 1 || i === 2) {
+        // acelera e faz curvas: vai e volta num oval, inclinando e virando de lado
+        const w = i === 1 ? 0.75 : 0.6, a = t * w + i * 1.7;
+        const vira = Math.tanh(Math.cos(a) * 5);
+        fx = lerp(1, vira, k);
+        dx = Math.sin(a) * (movel() ? 5 : 6) * k;
+        dy = -Math.cos(a) * (movel() ? 14 : 26) * k;
+        esc = 1 + 0.12 * Math.cos(a) * k;
+        inc = -(2 + thr * 7) - Math.sin(a) * 4 * k; // o espelho vem depois da rotação, então o sinal não muda
+      } else inc = -0.8 - thr * 2;
+      v.fx = fx;
+      v.el.style.transform = `translate3d(${x + dx}vw, ${bal + dy - (i === 0 ? 0 : thr * 8)}px, 0) rotate(${inc}deg) scale(${(esc * fx).toFixed(3)}, ${esc.toFixed(3)})`;
     });
     thr = lerp(thr, clamp(Math.max(vel / 2.2, autoMax * 0.85)), 0.12);
     mundo.style.setProperty('--thr', thr.toFixed(3));
@@ -226,8 +247,8 @@ if (raiz) {
       if (v.el.style.visibility === 'hidden') return;
       const r = v.alvo.getBoundingClientRect();
       if (r.right < base.left - 50 || r.left > base.right + 50) return;
-      const pt = ([fx, fy]: [number, number]) => ({ x: r.left - base.left + (espelho ? 1 - fx : fx) * r.width, y: r.top - base.top + fy * r.height });
-      const atras = -dirV, e = v.esc * tam, calmo = i === 0;
+      const pt = ([fx, fy]: [number, number]) => ({ x: r.left - base.left + (v.fx < 0 ? 1 - fx : fx) * r.width, y: r.top - base.top + fy * r.height });
+      const atras = v.fx < 0 ? 1 : -1, e = v.esc * tam, calmo = i === 0;
       const nCasco = Math.round((calmo ? 1 : 5 + thr * 9) * f);
       for (let k = 0; k < nCasco; k++) {
         const a = v.em.casco[Math.floor(Math.random() * v.em.casco.length)];
@@ -245,6 +266,16 @@ if (raiz) {
           const s = pt(v.em.popa);
           parts.push({ x: s.x, y: s.y, vx: atras * (2 + Math.random() * 5) * (0.5 + thr),
             vy: -(1 + Math.random() * 5) * (0.4 + thr), r: (1.5 + Math.random() * 4) * e, vida: 0, max: 22 + Math.random() * 26, tipo: 0 });
+        }
+      }
+      if (calmo) {
+        const c = Math.floor(t / REMADA);
+        if (c !== ultimaRemada) {
+          ultimaRemada = c;
+          const s = pt(PA);
+          for (let k = 0; k < 14; k++) parts.push({ x: s.x + (Math.random() - 0.5) * 12 * e, y: s.y, vx: (-0.5 - Math.random() * 1.6) * e,
+            vy: -(0.6 + Math.random() * 2.4) * e, r: (1.2 + Math.random() * 2.6) * e, vida: 0, max: 16 + Math.random() * 14, tipo: 0 });
+          parts.push({ x: s.x, y: s.y + 4 * e, vx: -0.4, vy: 0, r: (10 + Math.random() * 6) * e, vida: 0, max: 110, tipo: 2 });
         }
       }
       if (Math.random() < (calmo ? 0.15 : 0.6) * f) {
